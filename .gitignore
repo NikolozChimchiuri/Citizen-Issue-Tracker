@@ -1,0 +1,11 @@
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env*.local
+
+Backend/target/
+Backend/.idea/
+*.iml
+
+.DS_Store
+Thumbs.db
