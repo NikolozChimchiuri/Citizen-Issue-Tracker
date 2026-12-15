@@ -24,6 +24,8 @@ function PortalContent() {
   const [issues, setIssues] = useState<Issue[]>([]);
   const [loading, setLoading] = useState(true);
   const [savedIds, setSavedIds] = useState<number[]>([]);
+  const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [seeding, setSeeding] = useState(false);
 
   const [selectedDistrict, setSelectedDistrict] = useState("ALL");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
@@ -64,6 +66,13 @@ function PortalContent() {
     });
   };
 
+  const handleCopyLink = (id: number) => {
+    const url = `${window.location.origin}/issues/${id}`;
+    navigator.clipboard.writeText(url);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
   const loadIssues = useCallback(async () => {
     setLoading(true);
     try {
@@ -81,6 +90,22 @@ function PortalContent() {
   useEffect(() => {
     loadIssues();
   }, [loadIssues]);
+
+  const handleSeedDemo = async () => {
+    setSeeding(true);
+    try {
+      const response = await fetch(`${API_URL}/seed`, { method: "POST" });
+      if (response.ok) {
+        setIssues(await response.json());
+      } else {
+        alert("ბექენდი არ პასუხობს. დარწმუნდით, რომ სერვერი ჩართულია.");
+      }
+    } catch {
+      alert("სერვერთან კავშირი ვერ დამყარდა (ჩართეთ Java ბექენდი IntelliJ-ში ან მიუთითეთ ლაივ API_URL).");
+    } finally {
+      setSeeding(false);
+    }
+  };
 
   const handleUpvote = async (id: number) => {
     const response = await fetch(`${API_URL}/${id}/upvote`, { method: "POST" });
@@ -165,8 +190,233 @@ function PortalContent() {
     }
   };
 
-  if (loading && route !== "report" && route !== "faq") {
-    return <div className="text-center py-16 text-sm text-stone-500">მონაცემები იტვირთება...</div>;
+  const staticRoutes = ["report", "faq", "about", "announcements"];
+  if (loading && !staticRoutes.includes(route)) {
+    return (
+      <div className="text-center py-20 space-y-2">
+        <div className="text-sm font-medium text-stone-700">მონაცემები იტვირთება...</div>
+        <div className="text-xs text-stone-400">სერვერთან კავშირის დამყარება (პირველ ჩატვირთვას შესაძლოა რამდენიმე წამი დასჭირდეს)</div>
+      </div>
+    );
+  }
+
+  if (route === "about") {
+    return (
+      <div className="max-w-4xl mx-auto space-y-8">
+        <div className="bg-white p-6 sm:p-10 rounded-2xl border border-stone-200 space-y-4">
+          <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+            Full-Stack Portfolio Project
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-bold text-stone-900">
+            მოქალაქეთა განცხადებების პორტალი — სისტემის არქიტექტურა
+          </h1>
+          <p className="text-sm text-stone-600 leading-relaxed">
+            ეს პლატფორმა შექმნილია ქალაქის მუნიციპალური და ინფრასტრუქტურული პრობლემების გამჭვირვალე აღრიცხვისთვის. მოქალაქეებს შეუძლიათ პრობლემის დაფიქსირება, პრიორიტეტის მინიჭება, მხარდაჭერა (Upvoting) და რეალურ დროში შესრულების მონიტორინგი.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-white p-6 rounded-xl border border-stone-200 space-y-2">
+            <div className="text-xs font-bold uppercase text-stone-400">Frontend</div>
+            <h2 className="text-base font-bold text-stone-900">Next.js 16 + TypeScript</h2>
+            <p className="text-xs text-stone-600 leading-relaxed">
+              App Router, დინამიური Catch-all როუტინგი, Tailwind CSS დიზაინ-სისტემა და LocalStorage სინქრონიზაცია.
+            </p>
+          </div>
+
+          <div className="bg-white p-6 rounded-xl border border-stone-200 space-y-2">
+            <div className="text-xs font-bold uppercase text-stone-400">Backend</div>
+            <h2 className="text-base font-bold text-stone-900">Java + Spring Boot</h2>
+            <p className="text-xs text-stone-600 leading-relaxed">
+              RESTful API არქიტექტურა, Spring Data JPA, Hibernate ORM და რელაციური One-to-Many მოდელები.
+            </p>
+          </div>
+
+          <div className="bg-white p-6 rounded-xl border border-stone-200 space-y-2">
+            <div className="text-xs font-bold uppercase text-stone-400">Database</div>
+            <h2 className="text-base font-bold text-stone-900">PostgreSQL</h2>
+            <p className="text-xs text-stone-600 leading-relaxed">
+              მონაცემთა მდგრადი შენახვა, ინდექსირებული ძიება უბნების მიხედვით და კომენტარების კასკადური მართვა.
+            </p>
+          </div>
+        </div>
+
+        <div className="bg-white p-6 rounded-xl border border-stone-200 space-y-4">
+          <h2 className="text-base font-bold text-stone-900">REST API ენდპოინტები</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-stone-200 text-stone-500">
+                  <th className="py-2.5 px-3">მეთოდი</th>
+                  <th className="py-2.5 px-3">მისამართი</th>
+                  <th className="py-2.5 px-3">აღწერა</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100 font-mono">
+                <tr>
+                  <td className="py-2.5 px-3 text-emerald-700 font-bold">GET</td>
+                  <td className="py-2.5 px-3">/api/issues</td>
+                  <td className="py-2.5 px-3 font-sans text-stone-600">ყველა განცხადების და კომენტარის წამოღება</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 px-3 text-sky-700 font-bold">POST</td>
+                  <td className="py-2.5 px-3">/api/issues</td>
+                  <td className="py-2.5 px-3 font-sans text-stone-600">ახალი განცხადების რეგისტრაცია</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 px-3 text-sky-700 font-bold">POST</td>
+                  <td className="py-2.5 px-3">/api/issues/&#123;id&#125;/upvote</td>
+                  <td className="py-2.5 px-3 font-sans text-stone-600">მხარდაჭერის ხმის დამატება</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 px-3 text-sky-700 font-bold">POST</td>
+                  <td className="py-2.5 px-3">/api/issues/&#123;id&#125;/comments</td>
+                  <td className="py-2.5 px-3 font-sans text-stone-600">კომენტარის მიბმა განცხადებაზე</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 px-3 text-amber-700 font-bold">PATCH</td>
+                  <td className="py-2.5 px-3">/api/issues/&#123;id&#125;/status</td>
+                  <td className="py-2.5 px-3 font-sans text-stone-600">სტატუსის განახლება (OPEN / IN_PROGRESS / RESOLVED)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="bg-stone-900 text-[#FAF9F6] p-6 sm:p-8 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="text-xs text-stone-400">ავტორი და დეველოპერი</div>
+            <div className="text-lg font-bold">Nikoloz Chimchiuri</div>
+            <p className="text-xs text-stone-300">Full-Stack Web Development • Java Spring Boot & Next.js</p>
+          </div>
+          <a
+            href="https://github.com/NikolozChimchiuri/Citizen-Issue-Tracker"
+            target="_blank"
+            rel="noreferrer"
+            className="bg-white text-stone-900 hover:bg-stone-100 text-xs font-bold px-5 py-2.5 rounded-lg text-center"
+          >
+            GitHub რეპოზიტორიის ნახვა ↗
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  if (route === "announcements") {
+    const notices = [
+      {
+        id: 1,
+        date: "15 დეკემბერი, 2026",
+        district: "დიდი დიღომი",
+        tag: "საგზაო სამუშაოები",
+        title: "პეტრიწისა და ფარნავაზ მეფის კვეთაზე ასფალტის საფარის განახლება",
+        body: "16 დეკემბერს 10:00-დან 18:00 საათამდე საავტომობილო მოძრაობა ნაწილობრივ შეიზღუდება სარეაბილიტაციო სამუშაოების გამო.",
+      },
+      {
+        id: 2,
+        date: "14 დეკემბერი, 2026",
+        district: "საბურთალო",
+        tag: "გარე განათება",
+        title: "LED ენერგოეფექტური განათების მონტაჟი საბურთალოს რაიონში",
+        body: "მიმდინარე კვირაში დასრულდება 120 ახალი სანათის მონტაჟი შიდა კვარტალურ გზებზე.",
+      },
+      {
+        id: 3,
+        date: "12 დეკემბერი, 2026",
+        district: "ვაკე • მთაწმინდა",
+        tag: "გამწვანება",
+        title: "ზამთრის სეზონის სანიტარული გასხვლის გეგმიური სამუშაოები",
+        body: "მუნიციპალური სერვისების სააგენტო ატარებს ხე-მცენარეების მოვლის სამუშაოებს ცენტრალურ პარკებში.",
+      },
+    ];
+
+    return (
+      <div className="max-w-3xl mx-auto space-y-6">
+        <div className="bg-white p-6 rounded-xl border border-stone-200 flex items-center justify-between">
+          <div>
+            <h1 className="text-xl font-bold text-stone-900">მუნიციპალური სიახლეები</h1>
+            <p className="text-sm text-stone-500 mt-1">ოფიციალური შეტყობინებები და დაგეგმილი სამუშაოების განრიგი</p>
+          </div>
+          <span className="text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 px-3 py-1 rounded-full">
+            განახლებადი
+          </span>
+        </div>
+
+        <div className="space-y-4">
+          {notices.map((n) => (
+            <div key={n.id} className="bg-white p-6 rounded-xl border border-stone-200 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="bg-stone-100 text-stone-800 font-semibold px-2.5 py-0.5 rounded">{n.district}</span>
+                  <span className="text-emerald-700 font-medium">{n.tag}</span>
+                </div>
+                <span className="text-stone-400">{n.date}</span>
+              </div>
+              <h2 className="text-base font-bold text-stone-900">{n.title}</h2>
+              <p className="text-sm text-stone-600 leading-relaxed">{n.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (route === "leaderboard") {
+    const rankedDistricts = DISTRICTS.map((d) => {
+      const list = issues.filter((i) => i.district === d);
+      const resolved = list.filter((i) => i.status === "RESOLVED").length;
+      const totalVotes = list.reduce((sum, item) => sum + (item.upvotes || 0), 0);
+      const rate = list.length > 0 ? Math.round((resolved / list.length) * 100) : 0;
+      return { name: d, total: list.length, resolved, totalVotes, rate };
+    }).sort((a, b) => b.totalVotes - a.totalVotes || b.total - a.total);
+
+    return (
+      <div className="space-y-6">
+        <div className="bg-white p-6 rounded-xl border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-xl font-bold text-stone-900">უბნების აქტივობის რეიტინგი</h1>
+            <p className="text-sm text-stone-500 mt-1">მოქალაქეთა ჩართულობისა და პრობლემების მოგვარების ინდექსი</p>
+          </div>
+          <Link href="/districts" className="text-xs font-semibold text-stone-700 underline">
+            დეტალური უბნები →
+          </Link>
+        </div>
+
+        <div className="bg-white rounded-xl border border-stone-200 overflow-x-auto">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-stone-200 bg-stone-50 text-xs text-stone-500 uppercase">
+                <th className="py-3.5 px-4 font-semibold">ადგილი</th>
+                <th className="py-3.5 px-4 font-semibold">უბანი</th>
+                <th className="py-3.5 px-4 font-semibold">განცხადებები</th>
+                <th className="py-3.5 px-4 font-semibold">მხარდაჭერის ხმები</th>
+                <th className="py-3.5 px-4 font-semibold">მოგვარებული</th>
+                <th className="py-3.5 px-4 font-semibold">ეფექტურობა</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-stone-100">
+              {rankedDistricts.map((row, idx) => (
+                <tr key={row.name} className="hover:bg-stone-50/60">
+                  <td className="py-3.5 px-4 font-bold text-stone-400">#{idx + 1}</td>
+                  <td className="py-3.5 px-4 font-bold text-stone-900">{row.name}</td>
+                  <td className="py-3.5 px-4 text-stone-600">{row.total}</td>
+                  <td className="py-3.5 px-4 font-semibold text-stone-800">▲ {row.totalVotes}</td>
+                  <td className="py-3.5 px-4 text-emerald-700 font-semibold">{row.resolved}</td>
+                  <td className="py-3.5 px-4">
+                    <div className="flex items-center gap-2">
+                      <div className="w-20 bg-stone-100 h-2 rounded-full overflow-hidden">
+                        <div className="bg-emerald-600 h-full rounded-full" style={{ width: `${row.rate}%` }} />
+                      </div>
+                      <span className="text-xs font-semibold text-stone-700">{row.rate}%</span>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
   }
 
   if (route === "report") {
@@ -485,16 +735,24 @@ function PortalContent() {
 
     return (
       <div className="max-w-2xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <Link href="/" className="text-xs font-medium text-stone-500 hover:text-stone-900">
             ← უკან სიაში დაბრუნება
           </Link>
-          <button
-            onClick={() => toggleSave(issue.id)}
-            className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 cursor-pointer"
-          >
-            {isSaved ? "★ შენახულია" : "☆ შენახვა"}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => handleCopyLink(issue.id)}
+              className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 cursor-pointer"
+            >
+              {copiedId === issue.id ? "✓ ბმული დაკოპირდა" : "გაზიარება ↗"}
+            </button>
+            <button
+              onClick={() => toggleSave(issue.id)}
+              className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 cursor-pointer"
+            >
+              {isSaved ? "★ შენახულია" : "☆ შენახვა"}
+            </button>
+          </div>
         </div>
 
         <div className="bg-white p-6 sm:p-8 rounded-xl border border-stone-200 space-y-6">
@@ -761,9 +1019,20 @@ function PortalContent() {
 
     return (
       <div className="space-y-6">
-        <div>
-          <h1 className="text-xl font-bold text-stone-900">ოპერატორის სამართავი პანელი</h1>
-          <p className="text-sm text-stone-500">განცხადებების სწრაფი მოდერაცია და მართვა</p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-bold text-stone-900">ოპერატორის სამართავი პანელი</h1>
+            <p className="text-sm text-stone-500">განცხადებების სწრაფი მოდერაცია და მართვა</p>
+          </div>
+          {issues.length === 0 && (
+            <button
+              onClick={handleSeedDemo}
+              disabled={seeding}
+              className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer"
+            >
+              {seeding ? "იტვირთება..." : "+ დემო მონაცემების შევსება"}
+            </button>
+          )}
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-stone-200 flex flex-col sm:flex-row gap-3">
@@ -964,11 +1233,26 @@ function PortalContent() {
       </div>
 
       {visibleIssues.length === 0 ? (
-        <div className="bg-white border border-stone-200 rounded-xl p-12 text-center space-y-3">
-          <p className="text-sm text-stone-500">არჩეული ფილტრით განცხადებები ვერ მოიძებნა.</p>
-          <Link href="/report" className="inline-block text-sm font-semibold text-stone-900 underline">
-            + დაამატე ახალი განცხადება
-          </Link>
+        <div className="bg-white border border-stone-200 rounded-xl p-12 text-center space-y-4">
+          <p className="text-sm text-stone-500">
+            {issues.length === 0
+              ? "მონაცემთა ბაზა ამჟამად ცარიელია. შეგიძლიათ დაამატოთ განცხადება ან შეავსოთ საჩვენებელი მონაცემები."
+              : "არჩეული ფილტრით განცხადებები ვერ მოიძებნა."}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link href="/report" className="bg-stone-900 text-white text-xs font-semibold px-4 py-2.5 rounded-lg">
+              + ახალი განცხადების დამატება
+            </Link>
+            {issues.length === 0 && (
+              <button
+                onClick={handleSeedDemo}
+                disabled={seeding}
+                className="border border-stone-300 bg-stone-50 hover:bg-stone-100 text-stone-800 text-xs font-semibold px-4 py-2.5 rounded-lg cursor-pointer"
+              >
+                {seeding ? "ივსება..." : "საჩვენებელი (Demo) მონაცემების ჩატვირთვა"}
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
