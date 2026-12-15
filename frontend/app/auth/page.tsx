@@ -60,7 +60,7 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-slate-950 text-white selection:bg-blue-500 selection:text-white">
+    <div className="fixed inset-0 z-50 min-h-screen overflow-y-auto bg-slate-950 text-white selection:bg-blue-500 selection:text-white">
       {/* Decorative Mesh / Glowing Orbs */}
       <div className="pointer-events-none absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full bg-blue-600/30 blur-[120px]" />
       <div className="pointer-events-none absolute right-0 top-1/4 h-[450px] w-[450px] rounded-full bg-indigo-600/25 blur-[120px]" />
