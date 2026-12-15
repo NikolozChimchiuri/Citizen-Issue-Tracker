@@ -79,9 +79,6 @@ export default function AuthPage() {
       {/* Top Mini Navbar */}
       <nav className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 text-lg font-extrabold text-white shadow-lg shadow-blue-500/30">
-            თბ
-          </div>
           <div>
             <span className="text-base font-bold tracking-tight text-white">
               Tbilisi Citizen Hub
@@ -101,7 +98,7 @@ export default function AuthPage() {
         {/* Left Visual & Storytelling Section (7 cols) */}
         <div className="space-y-8 lg:col-span-7">
           <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/25 bg-blue-500/10 px-4 py-1.5 text-xs font-semibold text-blue-300">
-            ✨ ერთად შევცვალოთ ქალაქის გარემო უკეთესობისკენ
+            ერთად შევცვალოთ ქალაქის გარემო უკეთესობისკენ
           </div>
 
           <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
@@ -121,9 +118,6 @@ export default function AuthPage() {
           {/* Feature Cards Grid */}
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md transition hover:border-blue-400/40 hover:bg-white/10">
-              <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/20 text-lg">
-                📍
-              </div>
               <h3 className="text-sm font-bold text-white">11+ უბანი</h3>
               <p className="mt-1 text-xs text-slate-400">
                 ზუსტი ფილტრაცია თბილისის ყველა რაიონის მიხედვით
@@ -141,9 +135,6 @@ export default function AuthPage() {
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md transition hover:border-indigo-400/40 hover:bg-white/10">
-              <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 text-lg">
-                ⚡
-              </div>
               <h3 className="text-sm font-bold text-white">ლაივ სტატუსი</h3>
               <p className="mt-1 text-xs text-slate-400">
                 თვალი ადევნე განხილვისა და მოგვარების პროცესს
