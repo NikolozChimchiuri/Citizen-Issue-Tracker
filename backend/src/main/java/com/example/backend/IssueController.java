@@ -6,7 +6,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/issues")
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = {"http://localhost:3000", "https://citizen-issue-tracker-seven.vercel.app"})
 public class IssueController {
 
     private final IssueRepository issueRepository;
