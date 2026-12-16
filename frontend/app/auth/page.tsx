@@ -76,28 +76,16 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 min-h-screen overflow-y-auto bg-slate-950 text-white selection:bg-blue-500 selection:text-white">
-      {/* Decorative Mesh / Glowing Orbs */}
-      <div className="pointer-events-none absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full bg-blue-600/30 blur-[120px]" />
-      <div className="pointer-events-none absolute right-0 top-1/4 h-[450px] w-[450px] rounded-full bg-indigo-600/25 blur-[120px]" />
-      <div className="pointer-events-none absolute -bottom-40 left-1/3 h-[450px] w-[450px] rounded-full bg-cyan-500/20 blur-[120px]" />
+    <div className="fixed inset-0 z-50 min-h-screen w-full overflow-y-auto bg-[#090d16] text-white selection:bg-blue-500 selection:text-white">
+      {/* Ambient Dark Blur Orbs */}
+      <div className="pointer-events-none fixed -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-blue-600/20 blur-[140px]" />
+      <div className="pointer-events-none fixed right-0 top-1/4 h-[480px] w-[480px] rounded-full bg-indigo-600/20 blur-[140px]" />
+      <div className="pointer-events-none fixed -bottom-40 left-1/3 h-[450px] w-[450px] rounded-full bg-slate-700/20 blur-[140px]" />
 
-      {/* Subtle Grid Overlay */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.04]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
-
-      {/* Top Mini Navbar */}
-      <nav className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
+      {/* Top Navbar */}
+      <nav className="relative z-10 flex w-full items-center justify-between px-6 py-6 lg:px-14">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 text-lg font-extrabold text-white shadow-lg shadow-blue-500/30">
-            {lang === "ka" ? "თბ" : "TB"}
-          </div>
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
           <div>
             <span className="text-base font-bold tracking-tight text-white">
               {t.hubTitle}
@@ -106,25 +94,21 @@ export default function AuthPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="hidden items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300 sm:inline-flex">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+        <div className="flex items-center gap-4">
+          <span className="hidden rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300 sm:inline-block">
             {t.systemActive}
           </span>
 
-          {/* One-Click Language Switcher */}
           <button
             type="button"
             onClick={toggleLanguage}
-            title="Switch Language / ენის შეცვლა"
-            className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-md transition hover:border-blue-400/50 hover:bg-white/20"
+            className="rounded-lg border border-white/15 bg-white/[0.05] px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-white/30 hover:bg-white/10"
           >
-            <span>🌐</span>
-            <span className={lang === "ka" ? "text-cyan-300" : "text-slate-400"}>
+            <span className={lang === "ka" ? "text-white" : "text-slate-500"}>
               ქარ
             </span>
-            <span className="text-slate-500">/</span>
-            <span className={lang === "en" ? "text-cyan-300" : "text-slate-400"}>
+            <span className="mx-1.5 text-slate-600">/</span>
+            <span className={lang === "en" ? "text-white" : "text-slate-500"}>
               ENG
             </span>
           </button>
@@ -132,18 +116,16 @@ export default function AuthPage() {
       </nav>
 
       {/* Main Split Content */}
-      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-6 pb-24 pt-4 lg:grid-cols-12">
-        {/* Left Visual & Storytelling Section */}
+      <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-6 pb-24 pt-6 lg:grid-cols-12 lg:px-14">
+        {/* Left Section */}
         <div className="space-y-8 lg:col-span-7">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/25 bg-blue-500/10 px-4 py-1.5 text-xs font-semibold text-blue-300">
+          <div className="inline-block rounded-full border border-blue-400/25 bg-blue-500/10 px-4 py-1.5 text-xs font-medium text-blue-300">
             {t.heroBadge}
           </div>
 
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+          <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
             {t.heroTitle1}{" "}
-            <span className="bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-400 bg-clip-text text-transparent">
-              {t.heroTitleHighlight}
-            </span>{" "}
+            <span className="text-blue-400">{t.heroTitleHighlight}</span>{" "}
             {t.heroTitle2}
           </h1>
 
@@ -151,41 +133,39 @@ export default function AuthPage() {
             {t.heroDesc}
           </p>
 
-          {/* Feature Cards Grid */}
+          {/* Feature Cards Grid (Clean Text Only, No Icons) */}
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md transition hover:border-blue-400/40 hover:bg-white/10">
-              <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/20 text-lg">
-                📍
-              </div>
-              <h3 className="text-sm font-bold text-white">{t.feat1Title}</h3>
-              <p className="mt-1 text-xs text-slate-400">{t.feat1Desc}</p>
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl transition hover:border-white/20">
+              <span className="text-xs font-bold text-blue-400">01</span>
+              <h3 className="mt-2 text-sm font-bold text-white">{t.feat1Title}</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                {t.feat1Desc}
+              </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md transition hover:border-cyan-400/40 hover:bg-white/10">
-              <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/20 text-lg">
-                ▲
-              </div>
-              <h3 className="text-sm font-bold text-white">{t.feat2Title}</h3>
-              <p className="mt-1 text-xs text-slate-400">{t.feat2Desc}</p>
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl transition hover:border-white/20">
+              <span className="text-xs font-bold text-blue-400">02</span>
+              <h3 className="mt-2 text-sm font-bold text-white">{t.feat2Title}</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                {t.feat2Desc}
+              </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md transition hover:border-indigo-400/40 hover:bg-white/10">
-              <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 text-lg">
-                ⚡
-              </div>
-              <h3 className="text-sm font-bold text-white">{t.feat3Title}</h3>
-              <p className="mt-1 text-xs text-slate-400">{t.feat3Desc}</p>
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl transition hover:border-white/20">
+              <span className="text-xs font-bold text-blue-400">03</span>
+              <h3 className="mt-2 text-sm font-bold text-white">{t.feat3Title}</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                {t.feat3Desc}
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Right Registration / Login Card */}
+        {/* Right Form Card */}
         <div className="lg:col-span-5">
-          <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-white p-8 text-slate-900 shadow-2xl shadow-blue-950/50">
-            <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-blue-600 via-cyan-500 to-indigo-600" />
-
+          <div className="rounded-2xl border border-white/15 bg-white p-8 text-slate-900 shadow-2xl">
             <div className="mb-6">
-              <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900">
                 {mode === "register" ? t.regHeading : t.loginHeading}
               </h2>
               <p className="mt-1 text-sm text-slate-500">
@@ -193,16 +173,16 @@ export default function AuthPage() {
               </p>
             </div>
 
-            <div className="mb-6 grid grid-cols-2 rounded-2xl bg-slate-100 p-1.5">
+            <div className="mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
               <button
                 type="button"
                 onClick={() => {
                   setMode("register");
                   setError("");
                 }}
-                className={`rounded-xl py-2.5 text-sm font-bold transition ${
+                className={`rounded-lg py-2.5 text-sm font-semibold transition ${
                   mode === "register"
-                    ? "bg-white text-blue-600 shadow-sm"
+                    ? "bg-white text-slate-900 shadow-sm"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -214,9 +194,9 @@ export default function AuthPage() {
                   setMode("login");
                   setError("");
                 }}
-                className={`rounded-xl py-2.5 text-sm font-bold transition ${
+                className={`rounded-lg py-2.5 text-sm font-semibold transition ${
                   mode === "login"
-                    ? "bg-white text-blue-600 shadow-sm"
+                    ? "bg-white text-slate-900 shadow-sm"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -233,7 +213,7 @@ export default function AuthPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               {mode === "register" && (
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
                     {t.fullNameLabel}
                   </label>
                   <input
@@ -248,7 +228,7 @@ export default function AuthPage() {
               )}
 
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
                   {t.emailLabel}
                 </label>
                 <input
@@ -262,7 +242,7 @@ export default function AuthPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
                   {t.passwordLabel}
                 </label>
                 <div className="relative">
@@ -288,7 +268,7 @@ export default function AuthPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-2 w-full rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition hover:brightness-110 disabled:opacity-60"
+                className="mt-2 w-full rounded-xl bg-blue-600 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-60"
               >
                 {loading
                   ? t.loadingText
@@ -301,7 +281,6 @@ export default function AuthPage() {
         </div>
       </div>
 
-      {/* Cookie Consent Banner */}
       <CookieBanner lang={lang} />
     </div>
   );

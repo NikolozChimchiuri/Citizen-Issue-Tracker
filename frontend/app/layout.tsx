@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Noto_Sans_Georgian } from "next/font/google";
+import { Outfit, Noto_Sans_Georgian } from "next/font/google";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
+const outfit = Outfit({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-jakarta",
+  variable: "--font-outfit",
   display: "swap",
 });
 
@@ -27,7 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ka" className={`${jakarta.variable} ${notoGeorgian.variable}`}>
+    <html lang="ka" className={`${outfit.variable} ${notoGeorgian.variable}`}>
       <body className="min-h-screen w-full bg-[#090d16] text-slate-100 antialiased">
         {children}
       </body>

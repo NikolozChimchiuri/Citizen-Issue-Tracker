@@ -54,15 +54,12 @@ export default function CookieBanner({ lang = "ka" }: CookieBannerProps) {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-[60] p-4 sm:p-6">
-      <div className="mx-auto max-w-4xl overflow-hidden rounded-3xl border border-slate-700/80 bg-slate-900/95 p-6 text-white shadow-2xl backdrop-blur-xl">
+      <div className="mx-auto max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-[#0e1422]/95 p-6 text-white shadow-2xl backdrop-blur-xl">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="text-xl">🍪</span>
-              <h3 className="text-base font-bold tracking-tight text-white">
-                {t.cookieTitle}
-              </h3>
-            </div>
+            <h3 className="text-base font-bold tracking-tight text-white">
+              {t.cookieTitle}
+            </h3>
             <p className="max-w-2xl text-xs leading-relaxed text-slate-300 sm:text-sm">
               {t.cookieDesc}
             </p>
@@ -72,21 +69,21 @@ export default function CookieBanner({ lang = "ka" }: CookieBannerProps) {
             <button
               type="button"
               onClick={() => setShowSettings(!showSettings)}
-              className="rounded-xl border border-slate-600 px-3.5 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
+              className="rounded-xl border border-white/15 px-3.5 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
             >
               {showSettings ? t.hideSettings : t.settings}
             </button>
             <button
               type="button"
               onClick={handleRejectOptional}
-              className="rounded-xl border border-slate-600 bg-slate-800/80 px-3.5 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
+              className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
             >
               {t.necessaryOnly}
             </button>
             <button
               type="button"
               onClick={handleAcceptAll}
-              className="rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-600/30 transition hover:brightness-110"
+              className="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-500"
             >
               {t.acceptAll}
             </button>
@@ -94,14 +91,14 @@ export default function CookieBanner({ lang = "ka" }: CookieBannerProps) {
         </div>
 
         {showSettings && (
-          <div className="mt-5 border-t border-slate-700/80 pt-5">
+          <div className="mt-5 border-t border-white/10 pt-5">
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-slate-700/70 bg-slate-800/60 p-3.5">
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-white">
                     {t.necessaryTitle}
                   </span>
-                  <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                  <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
                     {t.alwaysOn}
                   </span>
                 </div>
@@ -110,7 +107,7 @@ export default function CookieBanner({ lang = "ka" }: CookieBannerProps) {
                 </p>
               </div>
 
-              <label className="cursor-pointer rounded-2xl border border-slate-700/70 bg-slate-800/60 p-3.5 transition hover:border-slate-500">
+              <label className="cursor-pointer rounded-xl border border-white/10 bg-white/[0.03] p-3.5 transition hover:border-white/20">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-white">
                     {t.functionalTitle}
@@ -127,7 +124,7 @@ export default function CookieBanner({ lang = "ka" }: CookieBannerProps) {
                 </p>
               </label>
 
-              <label className="cursor-pointer rounded-2xl border border-slate-700/70 bg-slate-800/60 p-3.5 transition hover:border-slate-500">
+              <label className="cursor-pointer rounded-xl border border-white/10 bg-white/[0.03] p-3.5 transition hover:border-white/20">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-white">
                     {t.analyticsTitle}
