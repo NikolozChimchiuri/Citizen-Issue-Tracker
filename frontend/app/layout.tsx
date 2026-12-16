@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Outfit, Noto_Sans_Georgian } from "next/font/google";
+import { Plus_Jakarta_Sans, Noto_Sans_Georgian } from "next/font/google";
 import "./globals.css";
 
-const outfit = Outfit({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-outfit",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -17,8 +17,8 @@ const notoGeorgian = Noto_Sans_Georgian({
 });
 
 export const metadata: Metadata = {
-  title: "თბილისის პორტალი | Tbilisi Citizen Portal",
-  description: "თბილისის ინფრასტრუქტურისა და მოქალაქეთა განცხადებების პორტალი",
+  title: "სუფთა თბილისი | Tbilisi Eco & City Portal",
+  description: "თბილისის დასუფთავების, ეკოლოგიისა და ურბანული გარემოს მონიტორინგის პორტალი",
 };
 
 export default function RootLayout({
@@ -27,8 +27,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ka" className={`${outfit.variable} ${notoGeorgian.variable}`}>
-      <body className="min-h-screen w-full bg-[#090d16] text-slate-100 antialiased">
+    <html lang="ka" className={`${jakarta.variable} ${notoGeorgian.variable}`}>
+      <body className="min-h-screen w-full bg-[#060d0a] text-[#eef5f0] antialiased">
         {children}
       </body>
     </html>

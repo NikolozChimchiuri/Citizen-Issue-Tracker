@@ -17,30 +17,49 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #090d16 0%, #1d4ed8 60%, #06b6d4 100%)",
+          background: "linear-gradient(145deg, #06130e 0%, #064e3b 55%, #10b981 100%)",
           borderRadius: "18px",
+          position: "relative",
+          overflow: "hidden",
         }}
       >
+        {/* Tbilisi Hills Silhouette */}
         <div
           style={{
-            width: "32px",
-            height: "32px",
-            borderRadius: "10px",
-            border: "3px solid #ffffff",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            position: "absolute",
+            bottom: "-10px",
+            left: "-6px",
+            width: "46px",
+            height: "30px",
+            borderRadius: "9999px",
+            backgroundColor: "rgba(52, 211, 153, 0.35)",
           }}
-        >
-          <div
-            style={{
-              width: "10px",
-              height: "10px",
-              borderRadius: "9999px",
-              backgroundColor: "#34d399",
-            }}
-          />
-        </div>
+        />
+        <div
+          style={{
+            position: "absolute",
+            bottom: "-12px",
+            right: "-6px",
+            width: "44px",
+            height: "26px",
+            borderRadius: "9999px",
+            backgroundColor: "rgba(167, 243, 208, 0.45)",
+          }}
+        />
+
+        {/* Clean Leaf / Drop Core */}
+        <div
+          style={{
+            width: "22px",
+            height: "22px",
+            borderTopLeftRadius: "16px",
+            borderBottomRightRadius: "16px",
+            borderTopRightRadius: "4px",
+            borderBottomLeftRadius: "4px",
+            backgroundColor: "#ecfdf5",
+            boxShadow: "0 2px 10px rgba(0,0,0,0.25)",
+          }}
+        />
       </div>
     ),
     {
