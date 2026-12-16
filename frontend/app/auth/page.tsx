@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import CookieBanner from "../../components/CookieBanner";
+import { getCookie, setCookie } from "../../lib/cookies";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "https://citizen-issue-tracker.onrender.com";
@@ -17,8 +19,8 @@ export default function AuthPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const savedToken = localStorage.getItem("token");
-    const savedUser = localStorage.getItem("user");
+    const savedToken = getCookie("auth_token") || localStorage.getItem("token");
+    const savedUser = getCookie("auth_user") || localStorage.getItem("user");
     if (savedToken && savedUser) {
       router.replace("/");
     }
@@ -49,8 +51,12 @@ export default function AuthPage() {
         return;
       }
 
+      // Save in both Cookies and localStorage
+      setCookie("auth_token", data.token, 7);
+      setCookie("auth_user", JSON.stringify(data.user), 7);
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
+
       router.push("/");
     } catch {
       setError("სერვერთან დაკავშირება ვერ მოხერხდა");
@@ -79,6 +85,9 @@ export default function AuthPage() {
       {/* Top Mini Navbar */}
       <nav className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 text-lg font-extrabold text-white shadow-lg shadow-blue-500/30">
+            თბ
+          </div>
           <div>
             <span className="text-base font-bold tracking-tight text-white">
               Tbilisi Citizen Hub
@@ -87,18 +96,18 @@ export default function AuthPage() {
           </div>
         </div>
 
-        <span className="hidden rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300 sm:inline-flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+        <span className="hidden items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300 sm:inline-flex">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
           სისტემა აქტიურია • 24/7
         </span>
       </nav>
 
       {/* Main Split Content */}
-      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-6 pb-16 pt-4 lg:grid-cols-12">
+      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-6 pb-24 pt-4 lg:grid-cols-12">
         {/* Left Visual & Storytelling Section (7 cols) */}
         <div className="space-y-8 lg:col-span-7">
           <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/25 bg-blue-500/10 px-4 py-1.5 text-xs font-semibold text-blue-300">
-            ერთად შევცვალოთ ქალაქის გარემო უკეთესობისკენ
+            ✨ ერთად შევცვალოთ ქალაქის გარემო უკეთესობისკენ
           </div>
 
           <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
@@ -118,6 +127,9 @@ export default function AuthPage() {
           {/* Feature Cards Grid */}
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md transition hover:border-blue-400/40 hover:bg-white/10">
+              <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/20 text-lg">
+                📍
+              </div>
               <h3 className="text-sm font-bold text-white">11+ უბანი</h3>
               <p className="mt-1 text-xs text-slate-400">
                 ზუსტი ფილტრაცია თბილისის ყველა რაიონის მიხედვით
@@ -135,28 +147,13 @@ export default function AuthPage() {
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md transition hover:border-indigo-400/40 hover:bg-white/10">
+              <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 text-lg">
+                ⚡
+              </div>
               <h3 className="text-sm font-bold text-white">ლაივ სტატუსი</h3>
               <p className="mt-1 text-xs text-slate-400">
                 თვალი ადევნე განხილვისა და მოგვარების პროცესს
               </p>
-            </div>
-          </div>
-
-          {/* Bottom Trust / Live Preview Strip */}
-          <div className="flex flex-wrap items-center gap-6 border-t border-white/10 pt-6 text-xs text-slate-400">
-            <div className="flex items-center gap-2">
-              <span className="text-base font-bold text-white">100%</span>
-              <span>დაცული JWT ავტორიზაცია</span>
-            </div>
-            <div className="h-4 w-px bg-white/15" />
-            <div className="flex items-center gap-2">
-              <span className="text-base font-bold text-cyan-400">30 წმ</span>
-              <span>რეგისტრაციის დრო</span>
-            </div>
-            <div className="h-4 w-px bg-white/15" />
-            <div className="flex items-center gap-2">
-              <span className="text-base font-bold text-emerald-400">უფასო</span>
-              <span>ყველა მოქალაქისთვის</span>
             </div>
           </div>
         </div>
@@ -285,6 +282,9 @@ export default function AuthPage() {
           </div>
         </div>
       </div>
+
+      {/* Cookie Consent Banner */}
+      <CookieBanner />
     </div>
   );
 }

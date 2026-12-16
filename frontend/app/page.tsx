@@ -2,6 +2,13 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import CookieBanner from "../components/CookieBanner";
+import {
+  getCookie,
+  setCookie,
+  deleteCookie,
+  getCookiePreferences,
+} from "../lib/cookies";
 
 interface UserData {
   id: number;
@@ -86,8 +93,9 @@ export default function HomePage() {
   const [expandedComments, setExpandedComments] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
-    const savedToken = localStorage.getItem("token");
-    const savedUser = localStorage.getItem("user");
+    const savedToken = getCookie("auth_token") || localStorage.getItem("token");
+    const savedUser = getCookie("auth_user") || localStorage.getItem("user");
+
     if (!savedToken || !savedUser) {
       router.replace("/auth");
       return;
@@ -96,13 +104,33 @@ export default function HomePage() {
     try {
       setToken(savedToken);
       setUser(JSON.parse(savedUser));
+
+      // Load remembered district from functional cookie if enabled
+      const prefs = getCookiePreferences();
+      if (prefs?.functional) {
+        const savedDistrict = getCookie("preferred_district");
+        if (savedDistrict && DISTRICTS.includes(savedDistrict)) {
+          setSelectedDistrict(savedDistrict);
+        }
+      }
+
       setAuthChecked(true);
     } catch {
+      deleteCookie("auth_token");
+      deleteCookie("auth_user");
       localStorage.removeItem("token");
       localStorage.removeItem("user");
       router.replace("/auth");
     }
   }, [router]);
+
+  const handleDistrictChange = (newDistrict: string) => {
+    setSelectedDistrict(newDistrict);
+    const prefs = getCookiePreferences();
+    if (prefs?.functional) {
+      setCookie("preferred_district", newDistrict, 30);
+    }
+  };
 
   const fetchIssues = useCallback(async () => {
     setLoading(true);
@@ -130,6 +158,8 @@ export default function HomePage() {
   }, [fetchIssues, authChecked, user, token]);
 
   const handleLogout = () => {
+    deleteCookie("auth_token");
+    deleteCookie("auth_user");
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     setToken(null);
@@ -440,7 +470,7 @@ export default function HomePage() {
 
           <select
             value={selectedDistrict}
-            onChange={(e) => setSelectedDistrict(e.target.value)}
+            onChange={(e) => handleDistrictChange(e.target.value)}
             className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-700 outline-none focus:border-blue-500"
           >
             {DISTRICTS.map((d) => (
@@ -601,7 +631,7 @@ export default function HomePage() {
 
       {/* Create Issue Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
           <div className="w-full max-w-lg rounded-3xl bg-white p-7 shadow-2xl">
             <div className="mb-5 flex items-center justify-between">
               <h2 className="text-xl font-bold text-slate-900">
@@ -706,6 +736,9 @@ export default function HomePage() {
           </div>
         </div>
       )}
+
+      {/* Cookie Consent Banner */}
+      <CookieBanner />
     </div>
   );
 }
