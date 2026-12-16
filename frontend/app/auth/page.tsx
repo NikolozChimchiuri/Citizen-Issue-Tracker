@@ -4,12 +4,14 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import CookieBanner from "../../components/CookieBanner";
 import { getCookie, setCookie } from "../../lib/cookies";
+import { Lang, getSavedLang, saveLang, translations } from "../../lib/i18n";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "https://citizen-issue-tracker.onrender.com";
 
 export default function AuthPage() {
   const router = useRouter();
+  const [lang, setLang] = useState<Lang>("ka");
   const [mode, setMode] = useState<"register" | "login">("register");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -18,13 +20,22 @@ export default function AuthPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const t = translations[lang];
+
   useEffect(() => {
+    setLang(getSavedLang());
     const savedToken = getCookie("auth_token") || localStorage.getItem("token");
     const savedUser = getCookie("auth_user") || localStorage.getItem("user");
     if (savedToken && savedUser) {
       router.replace("/");
     }
   }, [router]);
+
+  const toggleLanguage = () => {
+    const next: Lang = lang === "ka" ? "en" : "ka";
+    setLang(next);
+    saveLang(next);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,12 +57,11 @@ export default function AuthPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.message || "დაფიქსირდა შეცდომა");
+        setError(data.message || t.genericError);
         setLoading(false);
         return;
       }
 
-      // Save in both Cookies and localStorage
       setCookie("auth_token", data.token, 7);
       setCookie("auth_user", JSON.stringify(data.user), 7);
       localStorage.setItem("token", data.token);
@@ -59,7 +69,7 @@ export default function AuthPage() {
 
       router.push("/");
     } catch {
-      setError("სერვერთან დაკავშირება ვერ მოხერხდა");
+      setError(t.serverError);
     } finally {
       setLoading(false);
     }
@@ -86,42 +96,59 @@ export default function AuthPage() {
       <nav className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 text-lg font-extrabold text-white shadow-lg shadow-blue-500/30">
-            თბ
+            {lang === "ka" ? "თბ" : "TB"}
           </div>
           <div>
             <span className="text-base font-bold tracking-tight text-white">
-              Tbilisi Citizen Hub
+              {t.hubTitle}
             </span>
-            <p className="text-xs text-slate-400">მოქალაქეთა ციფრული პორტალი</p>
+            <p className="text-xs text-slate-400">{t.hubSubtitle}</p>
           </div>
         </div>
 
-        <span className="hidden items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300 sm:inline-flex">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-          სისტემა აქტიურია • 24/7
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="hidden items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300 sm:inline-flex">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+            {t.systemActive}
+          </span>
+
+          {/* One-Click Language Switcher */}
+          <button
+            type="button"
+            onClick={toggleLanguage}
+            title="Switch Language / ენის შეცვლა"
+            className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-md transition hover:border-blue-400/50 hover:bg-white/20"
+          >
+            <span>🌐</span>
+            <span className={lang === "ka" ? "text-cyan-300" : "text-slate-400"}>
+              ქარ
+            </span>
+            <span className="text-slate-500">/</span>
+            <span className={lang === "en" ? "text-cyan-300" : "text-slate-400"}>
+              ENG
+            </span>
+          </button>
+        </div>
       </nav>
 
       {/* Main Split Content */}
       <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-6 pb-24 pt-4 lg:grid-cols-12">
-        {/* Left Visual & Storytelling Section (7 cols) */}
+        {/* Left Visual & Storytelling Section */}
         <div className="space-y-8 lg:col-span-7">
           <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/25 bg-blue-500/10 px-4 py-1.5 text-xs font-semibold text-blue-300">
-            ✨ ერთად შევცვალოთ ქალაქის გარემო უკეთესობისკენ
+            {t.heroBadge}
           </div>
 
           <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-            დააფიქსირე პრობლემა,{" "}
+            {t.heroTitle1}{" "}
             <span className="bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-400 bg-clip-text text-transparent">
-              აკონტროლე შედეგი
+              {t.heroTitleHighlight}
             </span>{" "}
-            რეალურ დროში.
+            {t.heroTitle2}
           </h1>
 
           <p className="max-w-xl text-base leading-relaxed text-slate-300">
-            შემოუერთდი თბილისის მოქალაქეთა პლატფორმას. გაიარე სწრაფი რეგისტრაცია,
-            მონიშნე ინფრასტრუქტურული ხარვეზები უბნების მიხედვით, მიეცი ხმა
-            პრიორიტეტულ საკითხებს და მიიღე განახლებები შესრულების სტატუსზე.
+            {t.heroDesc}
           </p>
 
           {/* Feature Cards Grid */}
@@ -130,51 +157,42 @@ export default function AuthPage() {
               <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/20 text-lg">
                 📍
               </div>
-              <h3 className="text-sm font-bold text-white">11+ უბანი</h3>
-              <p className="mt-1 text-xs text-slate-400">
-                ზუსტი ფილტრაცია თბილისის ყველა რაიონის მიხედვით
-              </p>
+              <h3 className="text-sm font-bold text-white">{t.feat1Title}</h3>
+              <p className="mt-1 text-xs text-slate-400">{t.feat1Desc}</p>
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md transition hover:border-cyan-400/40 hover:bg-white/10">
               <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/20 text-lg">
                 ▲
               </div>
-              <h3 className="text-sm font-bold text-white">ხმის მიცემა</h3>
-              <p className="mt-1 text-xs text-slate-400">
-                მხარი დაუჭირე მნიშვნელოვან განცხადებებს ერთი კლიკით
-              </p>
+              <h3 className="text-sm font-bold text-white">{t.feat2Title}</h3>
+              <p className="mt-1 text-xs text-slate-400">{t.feat2Desc}</p>
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md transition hover:border-indigo-400/40 hover:bg-white/10">
               <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 text-lg">
                 ⚡
               </div>
-              <h3 className="text-sm font-bold text-white">ლაივ სტატუსი</h3>
-              <p className="mt-1 text-xs text-slate-400">
-                თვალი ადევნე განხილვისა და მოგვარების პროცესს
-              </p>
+              <h3 className="text-sm font-bold text-white">{t.feat3Title}</h3>
+              <p className="mt-1 text-xs text-slate-400">{t.feat3Desc}</p>
             </div>
           </div>
         </div>
 
-        {/* Right Registration / Login Card (5 cols) */}
+        {/* Right Registration / Login Card */}
         <div className="lg:col-span-5">
           <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-white p-8 text-slate-900 shadow-2xl shadow-blue-950/50">
             <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-blue-600 via-cyan-500 to-indigo-600" />
 
             <div className="mb-6">
               <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
-                {mode === "register" ? "რეგისტრაცია" : "ავტორიზაცია"}
+                {mode === "register" ? t.regHeading : t.loginHeading}
               </h2>
               <p className="mt-1 text-sm text-slate-500">
-                {mode === "register"
-                  ? "შეავსე მონაცემები პორტალზე შესასვლელად"
-                  : "შეიყვანე შენი ელ-ფოსტა და პაროლი"}
+                {mode === "register" ? t.regSub : t.loginSub}
               </p>
             </div>
 
-            {/* Mode Switcher */}
             <div className="mb-6 grid grid-cols-2 rounded-2xl bg-slate-100 p-1.5">
               <button
                 type="button"
@@ -188,7 +206,7 @@ export default function AuthPage() {
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
-                ახალი ანგარიში
+                {t.newAccountTab}
               </button>
               <button
                 type="button"
@@ -202,7 +220,7 @@ export default function AuthPage() {
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
-                შესვლა
+                {t.loginTab}
               </button>
             </div>
 
@@ -216,14 +234,14 @@ export default function AuthPage() {
               {mode === "register" && (
                 <div>
                   <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                    სახელი და გვარი
+                    {t.fullNameLabel}
                   </label>
                   <input
                     type="text"
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="მაგ: ნიკოლოზ ჩიმჩიური"
+                    placeholder={t.fullNamePlaceholder}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-600/10"
                   />
                 </div>
@@ -231,7 +249,7 @@ export default function AuthPage() {
 
               <div>
                 <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                  ელ-ფოსტა
+                  {t.emailLabel}
                 </label>
                 <input
                   type="email"
@@ -245,7 +263,7 @@ export default function AuthPage() {
 
               <div>
                 <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                  პაროლი
+                  {t.passwordLabel}
                 </label>
                 <div className="relative">
                   <input
@@ -254,7 +272,7 @@ export default function AuthPage() {
                     minLength={6}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="მინიმუმ 6 სიმბოლო"
+                    placeholder={t.passwordPlaceholder}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pr-16 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-600/10"
                   />
                   <button
@@ -262,7 +280,7 @@ export default function AuthPage() {
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-200/70 hover:text-slate-800"
                   >
-                    {showPassword ? "დამალვა" : "ჩვენება"}
+                    {showPassword ? t.hidePass : t.showPass}
                   </button>
                 </div>
               </div>
@@ -273,10 +291,10 @@ export default function AuthPage() {
                 className="mt-2 w-full rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition hover:brightness-110 disabled:opacity-60"
               >
                 {loading
-                  ? "იტვირთება..."
+                  ? t.loadingText
                   : mode === "register"
-                  ? "რეგისტრაცია და პორტალზე შესვლა →"
-                  : "შესვლა პორტალზე →"}
+                  ? t.regSubmitBtn
+                  : t.loginSubmitBtn}
               </button>
             </form>
           </div>
@@ -284,7 +302,7 @@ export default function AuthPage() {
       </div>
 
       {/* Cookie Consent Banner */}
-      <CookieBanner />
+      <CookieBanner lang={lang} />
     </div>
   );
 }

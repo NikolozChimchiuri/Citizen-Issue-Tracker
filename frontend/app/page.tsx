@@ -9,6 +9,14 @@ import {
   deleteCookie,
   getCookiePreferences,
 } from "../lib/cookies";
+import {
+  Lang,
+  getSavedLang,
+  saveLang,
+  translations,
+  DISTRICT_LABELS,
+  CATEGORY_LABELS,
+} from "../lib/i18n";
 
 interface UserData {
   id: number;
@@ -67,6 +75,7 @@ const CATEGORIES = [
 
 export default function HomePage() {
   const router = useRouter();
+  const [lang, setLang] = useState<Lang>("ka");
   const [issues, setIssues] = useState<Issue[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedDistrict, setSelectedDistrict] = useState("ყველა უბანი");
@@ -92,7 +101,17 @@ export default function HomePage() {
   const [commentInputs, setCommentInputs] = useState<Record<number, string>>({});
   const [expandedComments, setExpandedComments] = useState<Record<number, boolean>>({});
 
+  const t = translations[lang];
+
+  const toggleLanguage = () => {
+    const next: Lang = lang === "ka" ? "en" : "ka";
+    setLang(next);
+    saveLang(next);
+  };
+
   useEffect(() => {
+    setLang(getSavedLang());
+
     const savedToken = getCookie("auth_token") || localStorage.getItem("token");
     const savedUser = getCookie("auth_user") || localStorage.getItem("user");
 
@@ -105,7 +124,6 @@ export default function HomePage() {
       setToken(savedToken);
       setUser(JSON.parse(savedUser));
 
-      // Load remembered district from functional cookie if enabled
       const prefs = getCookiePreferences();
       if (prefs?.functional) {
         const savedDistrict = getCookie("preferred_district");
@@ -170,7 +188,7 @@ export default function HomePage() {
   if (!authChecked || !user || !token) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-950 text-sm font-medium text-slate-300">
-        გადამისამართება რეგისტრაციის გვერდზე...
+        {t.redirecting}
       </div>
     );
   }
@@ -295,7 +313,7 @@ export default function HomePage() {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          author: user.fullName || "მოქალაქე",
+          author: user.fullName || t.defaultCitizen,
           text,
         }),
       });
@@ -334,19 +352,19 @@ export default function HomePage() {
       case "OPEN":
         return (
           <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20">
-            ● ღია / განხილვაში
+            {t.statusOpenBadge}
           </span>
         );
       case "IN_PROGRESS":
         return (
           <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-600/20">
-            ● მიმდინარეობს
+            {t.statusProgressBadge}
           </span>
         );
       case "RESOLVED":
         return (
           <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-            ✓ მოგვარებულია
+            {t.statusResolvedBadge}
           </span>
         );
       default:
@@ -359,23 +377,26 @@ export default function HomePage() {
       case "CRITICAL":
         return (
           <span className="rounded-md bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-600">
-            კრიტიკული
+            {t.prioCritical}
           </span>
         );
       case "MEDIUM":
         return (
           <span className="rounded-md bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-orange-600">
-            საშუალო
+            {t.prioMedium}
           </span>
         );
       default:
         return (
           <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-            დაბალი
+            {t.prioLow}
           </span>
         );
     }
   };
+
+  const getDistrictName = (d: string) => DISTRICT_LABELS[d]?.[lang] || d;
+  const getCategoryName = (c: string) => CATEGORY_LABELS[c]?.[lang] || c;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -384,19 +405,34 @@ export default function HomePage() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-lg font-bold text-white shadow-md shadow-blue-600/20">
-              თბ
+              {lang === "ka" ? "თბ" : "TB"}
             </div>
             <div>
               <h1 className="text-lg font-bold tracking-tight text-slate-900">
-                მოქალაქეთა პორტალი
+                {t.portalTitle}
               </h1>
-              <p className="text-xs text-slate-500">
-                თბილისის ინფრასტრუქტურის მონიტორინგი
-              </p>
+              <p className="text-xs text-slate-500">{t.portalSubtitle}</p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            {/* One-Click Language Toggle Button */}
+            <button
+              type="button"
+              onClick={toggleLanguage}
+              title="Switch Language / ენის შეცვლა"
+              className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50"
+            >
+              <span>🌐</span>
+              <span className={lang === "ka" ? "text-blue-600" : "text-slate-400"}>
+                ქარ
+              </span>
+              <span className="text-slate-300">|</span>
+              <span className={lang === "en" ? "text-blue-600" : "text-slate-400"}>
+                ENG
+              </span>
+            </button>
+
             {user.role === "ADMIN" && (
               <button
                 onClick={() => setIsAdminView(!isAdminView)}
@@ -406,7 +442,7 @@ export default function HomePage() {
                     : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
                 }`}
               >
-                {isAdminView ? "მოქალაქის ხედი" : "ადმინ პანელი"}
+                {isAdminView ? t.citizenView : t.adminPanel}
               </button>
             )}
 
@@ -414,7 +450,7 @@ export default function HomePage() {
               onClick={() => setShowCreateModal(true)}
               className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
             >
-              + განცხადების დამატება
+              {t.addIssueBtn}
             </button>
 
             <div className="flex items-center gap-2 border-l border-slate-200 pl-2.5">
@@ -430,7 +466,7 @@ export default function HomePage() {
                 onClick={handleLogout}
                 className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
               >
-                გამოსვლა
+                {t.logoutBtn}
               </button>
             </div>
           </div>
@@ -441,19 +477,19 @@ export default function HomePage() {
         {/* Stats Cards */}
         <div className="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-            <p className="text-xs font-medium text-slate-500">სულ განცხადება</p>
+            <p className="text-xs font-medium text-slate-500">{t.statTotal}</p>
             <p className="mt-2 text-3xl font-bold text-slate-900">{stats.total}</p>
           </div>
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-            <p className="text-xs font-medium text-amber-600">ღია / ახალი</p>
+            <p className="text-xs font-medium text-amber-600">{t.statOpen}</p>
             <p className="mt-2 text-3xl font-bold text-amber-600">{stats.open}</p>
           </div>
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-            <p className="text-xs font-medium text-blue-600">მიმდინარე</p>
+            <p className="text-xs font-medium text-blue-600">{t.statInProgress}</p>
             <p className="mt-2 text-3xl font-bold text-blue-600">{stats.inProgress}</p>
           </div>
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-            <p className="text-xs font-medium text-emerald-600">მოგვარებული</p>
+            <p className="text-xs font-medium text-emerald-600">{t.statResolved}</p>
             <p className="mt-2 text-3xl font-bold text-emerald-600">{stats.resolved}</p>
           </div>
         </div>
@@ -464,7 +500,7 @@ export default function HomePage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="ძებნა სათაურით, აღწერით ან უბნით..."
+            placeholder={t.searchPlaceholder}
             className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:bg-white"
           />
 
@@ -475,7 +511,7 @@ export default function HomePage() {
           >
             {DISTRICTS.map((d) => (
               <option key={d} value={d}>
-                {d}
+                {getDistrictName(d)}
               </option>
             ))}
           </select>
@@ -485,31 +521,29 @@ export default function HomePage() {
             onChange={(e) => setSelectedStatus(e.target.value)}
             className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-700 outline-none focus:border-blue-500"
           >
-            <option value="ALL">ყველა სტატუსი</option>
-            <option value="OPEN">ღია</option>
-            <option value="IN_PROGRESS">მიმდინარე</option>
-            <option value="RESOLVED">მოგვარებული</option>
+            <option value="ALL">{t.allStatuses}</option>
+            <option value="OPEN">{t.statusOpenShort}</option>
+            <option value="IN_PROGRESS">{t.statusProgressShort}</option>
+            <option value="RESOLVED">{t.statusResolvedShort}</option>
           </select>
         </div>
 
         {/* Issues List */}
         {loading ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-slate-500">
-            იტვირთება მონაცემები...
+            {t.loadingData}
           </div>
         ) : filteredIssues.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
             <p className="text-base font-semibold text-slate-700">
-              განცხადებები არ მოიძებნა
+              {t.noIssuesTitle}
             </p>
-            <p className="mt-1 text-sm text-slate-500">
-              დაამატე პირველი პრობლემა ან ჩატვირთე საჩვენებელი მონაცემები
-            </p>
+            <p className="mt-1 text-sm text-slate-500">{t.noIssuesSub}</p>
             <button
               onClick={handleSeedDemo}
               className="mt-4 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
             >
-              საჩვენებელი (Demo) მონაცემების ჩატვირთვა
+              {t.loadDemoBtn}
             </button>
           </div>
         ) : (
@@ -525,10 +559,10 @@ export default function HomePage() {
                       {getStatusBadge(issue.status)}
                       {getPriorityBadge(issue.priority)}
                       <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                        📍 {issue.district}
+                        📍 {getDistrictName(issue.district)}
                       </span>
                       <span className="rounded-md bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
-                        {issue.category}
+                        {getCategoryName(issue.category)}
                       </span>
                     </div>
 
@@ -553,15 +587,15 @@ export default function HomePage() {
                           onChange={(e) => handleStatusChange(issue.id, e.target.value)}
                           className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
                         >
-                          <option value="OPEN">ღია</option>
-                          <option value="IN_PROGRESS">მიმდინარე</option>
-                          <option value="RESOLVED">მოგვარებული</option>
+                          <option value="OPEN">{t.statusOpenShort}</option>
+                          <option value="IN_PROGRESS">{t.statusProgressShort}</option>
+                          <option value="RESOLVED">{t.statusResolvedShort}</option>
                         </select>
                         <button
                           onClick={() => handleDelete(issue.id)}
                           className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-100"
                         >
-                          წაშლა
+                          {t.deleteBtn}
                         </button>
                       </div>
                     )}
@@ -579,7 +613,7 @@ export default function HomePage() {
                     }
                     className="text-xs font-semibold text-slate-500 hover:text-slate-800"
                   >
-                    💬 კომენტარები ({issue.comments?.length || 0})
+                    💬 {t.commentsLabel} ({issue.comments?.length || 0})
                   </button>
 
                   {expandedComments[issue.id] && (
@@ -610,14 +644,14 @@ export default function HomePage() {
                               [issue.id]: e.target.value,
                             }))
                           }
-                          placeholder="დაწერე კომენტარი..."
+                          placeholder={t.commentPlaceholder}
                           className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm outline-none focus:border-blue-500 focus:bg-white"
                         />
                         <button
                           onClick={() => handleAddComment(issue.id)}
                           className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
                         >
-                          გაგზავნა
+                          {t.sendBtn}
                         </button>
                       </div>
                     </div>
@@ -634,9 +668,7 @@ export default function HomePage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
           <div className="w-full max-w-lg rounded-3xl bg-white p-7 shadow-2xl">
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-slate-900">
-                ახალი განცხადების დამატება
-              </h2>
+              <h2 className="text-xl font-bold text-slate-900">{t.modalTitle}</h2>
               <button
                 onClick={() => setShowCreateModal(false)}
                 className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200"
@@ -648,14 +680,14 @@ export default function HomePage() {
             <form onSubmit={handleCreateIssue} className="space-y-4">
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-600">
-                  პრობლემის სათაური
+                  {t.issueTitleLabel}
                 </label>
                 <input
                   type="text"
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="მაგ: დაზიანებული გზის საფარი"
+                  placeholder={t.issueTitlePlaceholder}
                   className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500"
                 />
               </div>
@@ -663,7 +695,7 @@ export default function HomePage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-600">
-                    უბანი
+                    {t.districtLabel}
                   </label>
                   <select
                     value={district}
@@ -672,7 +704,7 @@ export default function HomePage() {
                   >
                     {DISTRICTS.filter((d) => d !== "ყველა უბანი").map((d) => (
                       <option key={d} value={d}>
-                        {d}
+                        {getDistrictName(d)}
                       </option>
                     ))}
                   </select>
@@ -680,23 +712,23 @@ export default function HomePage() {
 
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-600">
-                    პრიორიტეტი
+                    {t.priorityLabel}
                   </label>
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value)}
                     className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500"
                   >
-                    <option value="LOW">დაბალი</option>
-                    <option value="MEDIUM">საშუალო</option>
-                    <option value="CRITICAL">კრიტიკული</option>
+                    <option value="LOW">{t.prioLow}</option>
+                    <option value="MEDIUM">{t.prioMedium}</option>
+                    <option value="CRITICAL">{t.prioCritical}</option>
                   </select>
                 </div>
               </div>
 
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-600">
-                  კატეგორია
+                  {t.categoryLabel}
                 </label>
                 <select
                   value={category}
@@ -705,7 +737,7 @@ export default function HomePage() {
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>
-                      {c}
+                      {getCategoryName(c)}
                     </option>
                   ))}
                 </select>
@@ -713,14 +745,14 @@ export default function HomePage() {
 
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-600">
-                  დეტალური აღწერა
+                  {t.descLabel}
                 </label>
                 <textarea
                   required
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="აღწერეთ ზუსტი მისამართი და პრობლემა..."
+                  placeholder={t.descPlaceholder}
                   className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500"
                 />
               </div>
@@ -730,7 +762,7 @@ export default function HomePage() {
                 disabled={submitting}
                 className="w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white shadow-md hover:bg-blue-700 disabled:opacity-60"
               >
-                {submitting ? "იგზავნება..." : "განცხადების გამოქვეყნება"}
+                {submitting ? t.submittingBtn : t.publishBtn}
               </button>
             </form>
           </div>
@@ -738,7 +770,7 @@ export default function HomePage() {
       )}
 
       {/* Cookie Consent Banner */}
-      <CookieBanner />
+      <CookieBanner lang={lang} />
     </div>
   );
 }

@@ -2,12 +2,19 @@
 
 import React, { useState, useEffect } from "react";
 import { getCookiePreferences, saveCookiePreferences } from "../lib/cookies";
+import { Lang, translations } from "../lib/i18n";
 
-export default function CookieBanner() {
+interface CookieBannerProps {
+  lang?: Lang;
+}
+
+export default function CookieBanner({ lang = "ka" }: CookieBannerProps) {
   const [visible, setVisible] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [analytics, setAnalytics] = useState(true);
   const [functional, setFunctional] = useState(true);
+
+  const t = translations[lang];
 
   useEffect(() => {
     const existing = getCookiePreferences();
@@ -53,59 +60,61 @@ export default function CookieBanner() {
             <div className="flex items-center gap-2">
               <span className="text-xl">🍪</span>
               <h3 className="text-base font-bold tracking-tight text-white">
-                ჩვენ ვიყენებთ Cookie-ფაილებს
+                {t.cookieTitle}
               </h3>
             </div>
             <p className="max-w-2xl text-xs leading-relaxed text-slate-300 sm:text-sm">
-              პორტალის გამართული მუშაობისთვის, ავტორიზაციის სესიის შესანახად და
-              თქვენი უბნის ფილტრების დასამახსოვრებლად ვიყენებთ Cookie-ფაილებს.
+              {t.cookieDesc}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={() => setShowSettings(!showSettings)}
               className="rounded-xl border border-slate-600 px-3.5 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
             >
-              {showSettings ? "პარამეტრების დამალვა" : "პარამეტრები"}
+              {showSettings ? t.hideSettings : t.settings}
             </button>
             <button
               type="button"
               onClick={handleRejectOptional}
               className="rounded-xl border border-slate-600 bg-slate-800/80 px-3.5 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
             >
-              მხოლოდ აუცილებელი
+              {t.necessaryOnly}
             </button>
             <button
               type="button"
               onClick={handleAcceptAll}
               className="rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-600/30 transition hover:brightness-110"
             >
-              ყველას მიღება
+              {t.acceptAll}
             </button>
           </div>
         </div>
 
-        {/* Detailed Preferences Panel */}
         {showSettings && (
           <div className="mt-5 border-t border-slate-700/80 pt-5">
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-2xl border border-slate-700/70 bg-slate-800/60 p-3.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-white">აუცილებელი</span>
+                  <span className="text-xs font-bold text-white">
+                    {t.necessaryTitle}
+                  </span>
                   <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-                    ყოველთვის ჩართული
+                    {t.alwaysOn}
                   </span>
                 </div>
                 <p className="mt-1.5 text-[11px] text-slate-400">
-                  საჭიროა ავტორიზაციის ტოკენისა და უსაფრთხოებისთვის.
+                  {t.necessaryDesc}
                 </p>
               </div>
 
               <label className="cursor-pointer rounded-2xl border border-slate-700/70 bg-slate-800/60 p-3.5 transition hover:border-slate-500">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-white">ფუნქციური</span>
+                  <span className="text-xs font-bold text-white">
+                    {t.functionalTitle}
+                  </span>
                   <input
                     type="checkbox"
                     checked={functional}
@@ -114,13 +123,15 @@ export default function CookieBanner() {
                   />
                 </div>
                 <p className="mt-1.5 text-[11px] text-slate-400">
-                  იმახსოვრებს თქვენს არჩეულ უბანს და პორტალის პარამეტრებს.
+                  {t.functionalDesc}
                 </p>
               </label>
 
               <label className="cursor-pointer rounded-2xl border border-slate-700/70 bg-slate-800/60 p-3.5 transition hover:border-slate-500">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-white">ანალიტიკური</span>
+                  <span className="text-xs font-bold text-white">
+                    {t.analyticsTitle}
+                  </span>
                   <input
                     type="checkbox"
                     checked={analytics}
@@ -129,7 +140,7 @@ export default function CookieBanner() {
                   />
                 </div>
                 <p className="mt-1.5 text-[11px] text-slate-400">
-                  გვეხმარება პორტალის მუშაობისა და სისწრაფის გაუმჯობესებაში.
+                  {t.analyticsDesc}
                 </p>
               </label>
             </div>
@@ -140,7 +151,7 @@ export default function CookieBanner() {
                 onClick={handleSaveCustom}
                 className="rounded-xl bg-white px-4 py-2 text-xs font-bold text-slate-900 transition hover:bg-slate-200"
               >
-                არჩევანის შენახვა
+                {t.saveChoice}
               </button>
             </div>
           </div>
