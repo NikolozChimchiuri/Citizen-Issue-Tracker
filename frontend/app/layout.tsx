@@ -17,8 +17,8 @@ const notoGeorgian = Noto_Sans_Georgian({
 });
 
 export const metadata: Metadata = {
-  title: "იზრუნე თბილისზე | Care Tbilisi",
-  description: "თბილისის ეკოლოგიის, დასუფთავებისა და ურბანული გარემოს მონიტორინგის პორტალი",
+  title: "კვარტალი | Kvartali",
+  description: "თბილისის ურბანული გარემოს, დასუფთავებისა და მოქალაქეთა განცხადებების პორტალი",
 };
 
 export default function RootLayout({

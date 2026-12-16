@@ -77,7 +77,7 @@ export default function AuthPage() {
 
   return (
     <div className="fixed inset-0 z-50 min-h-screen w-full overflow-y-auto bg-[#121110] text-[#f3f2ee] selection:bg-emerald-500 selection:text-stone-950">
-      {/* Soft Warm Ambient Glow (Next.js Style) */}
+      {/* Soft Warm Ambient Glow */}
       <div className="pointer-events-none fixed -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-stone-700/15 blur-[150px]" />
       <div className="pointer-events-none fixed right-0 top-1/4 h-[480px] w-[480px] rounded-full bg-emerald-800/12 blur-[150px]" />
       <div className="pointer-events-none fixed -bottom-40 left-1/3 h-[440px] w-[440px] rounded-full bg-amber-900/10 blur-[140px]" />
@@ -98,7 +98,7 @@ export default function AuthPage() {
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
           <div>
             <span className="text-base font-bold tracking-tight text-[#f7f6f2]">
-              {lang === "ka" ? "მწვანე თბილისი" : "Green Tbilisi"}
+              {lang === "ka" ? "კვარტალი" : "Kvartali"}
             </span>
             <p className="text-xs text-stone-400">{t.hubSubtitle}</p>
           </div>
