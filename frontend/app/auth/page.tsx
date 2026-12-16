@@ -12,7 +12,7 @@ const API_URL =
 export default function AuthPage() {
   const router = useRouter();
   const [lang, setLang] = useState<Lang>("ka");
-  const [mode, setMode] = useState<"register" | "login">("register");
+  const [mode, setMode] = useState<"login" | "register">("login");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -98,7 +98,7 @@ export default function AuthPage() {
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
           <div>
             <span className="text-base font-bold tracking-tight text-[#f7f6f2]">
-              {lang === "ka" ? "კვარტალი" : "Kvartali"}
+              {lang === "ka" ? "თბილისი 360" : "Tbilisi 360"}
             </span>
             <p className="text-xs text-stone-400">{t.hubSubtitle}</p>
           </div>
@@ -174,14 +174,33 @@ export default function AuthPage() {
           <div className="rounded-2xl border border-stone-800 bg-[#181715]/95 p-8 text-[#f3f2ee] shadow-2xl backdrop-blur-xl">
             <div className="mb-6">
               <h2 className="text-2xl font-bold tracking-tight text-[#f7f6f2]">
-                {mode === "register" ? t.regHeading : t.loginHeading}
+                {mode === "login"
+                  ? lang === "ka"
+                    ? "შესვლა"
+                    : "Log in"
+                  : t.regHeading}
               </h2>
               <p className="mt-1 text-sm text-stone-400">
-                {mode === "register" ? t.regSub : t.loginSub}
+                {mode === "login" ? t.loginSub : t.regSub}
               </p>
             </div>
 
+            {/* Log in first, Register second */}
             <div className="mb-6 grid grid-cols-2 rounded-xl border border-stone-800 bg-[#11100f] p-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("login");
+                  setError("");
+                }}
+                className={`rounded-lg py-2.5 text-sm font-semibold transition ${
+                  mode === "login"
+                    ? "bg-[#242220] text-[#f7f6f2]"
+                    : "text-stone-400 hover:text-stone-200"
+                }`}
+              >
+                {lang === "ka" ? "შესვლა" : "Log in"}
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -195,20 +214,6 @@ export default function AuthPage() {
                 }`}
               >
                 {t.newAccountTab}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("login");
-                  setError("");
-                }}
-                className={`rounded-lg py-2.5 text-sm font-semibold transition ${
-                  mode === "login"
-                    ? "bg-[#242220] text-[#f7f6f2]"
-                    : "text-stone-400 hover:text-stone-200"
-                }`}
-              >
-                {t.loginTab}
               </button>
             </div>
 
@@ -280,9 +285,11 @@ export default function AuthPage() {
               >
                 {loading
                   ? t.loadingText
-                  : mode === "register"
-                  ? t.regSubmitBtn
-                  : t.loginSubmitBtn}
+                  : mode === "login"
+                  ? lang === "ka"
+                    ? "შესვლა პორტალზე"
+                    : "Log in to Portal"
+                  : t.regSubmitBtn}
               </button>
             </form>
           </div>

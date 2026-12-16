@@ -17,7 +17,7 @@ const notoGeorgian = Noto_Sans_Georgian({
 });
 
 export const metadata: Metadata = {
-  title: "კვარტალი | Kvartali",
+  title: "თბილისი 360 | Tbilisi 360",
   description: "თბილისის ურბანული გარემოს, დასუფთავებისა და მოქალაქეთა განცხადებების პორტალი",
 };
 

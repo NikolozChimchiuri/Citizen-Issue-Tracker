@@ -441,7 +441,7 @@ export default function HomePage() {
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
             <div className="flex items-baseline gap-2.5">
               <span className="text-base font-bold tracking-tight text-[#f7f6f2]">
-                {lang === "ka" ? "კვარტალი" : "Kvartali"}
+                {lang === "ka" ? "თბილისი 360" : "Tbilisi 360"}
               </span>
               <span className="text-stone-700">|</span>
               <span className="text-xs font-medium text-stone-400">
