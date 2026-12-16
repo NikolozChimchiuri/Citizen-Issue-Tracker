@@ -109,6 +109,17 @@ export default function HomePage() {
     saveLang(next);
   };
 
+  const handleGoHome = () => {
+    setActiveTab("ALL");
+    setSelectedStatus("ALL");
+    setSelectedDistrict("ყველა უბანი");
+    setSearchQuery("");
+    router.push("/");
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   useEffect(() => {
     setLang(getSavedLang());
 
@@ -436,11 +447,15 @@ export default function HomePage() {
       {/* Full-Width Top Navigation Bar */}
       <header className="sticky top-0 z-30 w-full border-b border-stone-800/80 bg-[#121110]/85 backdrop-blur-2xl">
         <div className="flex w-full items-center justify-between gap-4 px-6 py-4 lg:px-10">
-          {/* Brand */}
-          <div className="flex items-center gap-3">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+          {/* Clickable Brand Logo -> Returns to Home Page */}
+          <button
+            type="button"
+            onClick={handleGoHome}
+            className="group flex items-center gap-3 text-left transition hover:opacity-90"
+          >
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 transition-transform group-hover:scale-125" />
             <div className="flex items-baseline gap-2.5">
-              <span className="text-base font-bold tracking-tight text-[#f7f6f2]">
+              <span className="text-base font-bold tracking-tight text-[#f7f6f2] transition group-hover:text-emerald-300">
                 {lang === "ka" ? "თბილისი 360" : "Tbilisi 360"}
               </span>
               <span className="text-stone-700">|</span>
@@ -448,7 +463,7 @@ export default function HomePage() {
                 {lang === "ka" ? "პორტალი" : "Portal"}
               </span>
             </div>
-          </div>
+          </button>
 
           {/* Center Navigation */}
           <nav className="hidden items-center gap-1 rounded-xl border border-stone-800 bg-[#181715] p-1 md:flex">
