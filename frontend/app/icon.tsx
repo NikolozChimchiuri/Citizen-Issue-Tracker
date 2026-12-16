@@ -1,7 +1,5 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
-
 export const size = {
   width: 64,
   height: 64,
@@ -19,38 +17,30 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #0f172a 0%, #1d4ed8 65%, #0ea5e9 100%)",
+          background: "linear-gradient(135deg, #090d16 0%, #1d4ed8 60%, #06b6d4 100%)",
           borderRadius: "18px",
-          border: "2px solid rgba(255, 255, 255, 0.2)",
-          position: "relative",
         }}
       >
-        {/* Subtle inner glow */}
         <div
           style={{
-            position: "absolute",
-            top: "6px",
-            right: "6px",
-            width: "10px",
-            height: "10px",
-            borderRadius: "9999px",
-            backgroundColor: "#34d399",
-            boxShadow: "0 0 8px #34d399",
-          }}
-        />
-
-        {/* Clean Georgian Monogram */}
-        <span
-          style={{
-            color: "#ffffff",
-            fontSize: "28px",
-            fontWeight: 800,
-            letterSpacing: "-1px",
-            lineHeight: 1,
+            width: "32px",
+            height: "32px",
+            borderRadius: "10px",
+            border: "3px solid #ffffff",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
           }}
         >
-          თბ
-        </span>
+          <div
+            style={{
+              width: "10px",
+              height: "10px",
+              borderRadius: "9999px",
+              backgroundColor: "#34d399",
+            }}
+          />
+        </div>
       </div>
     ),
     {
