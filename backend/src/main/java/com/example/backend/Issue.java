@@ -28,7 +28,7 @@ public class Issue implements Serializable {
     private String category;
     private String priority = "MEDIUM";
     private String status = "OPEN";
-    private int upvotes = 0;
+    private Integer upvotes = 0;
 
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -90,11 +90,11 @@ public class Issue implements Serializable {
         this.status = status;
     }
 
-    public int getUpvotes() {
+    public Integer getUpvotes() {
         return upvotes;
     }
 
-    public void setUpvotes(int upvotes) {
+    public void setUpvotes(Integer upvotes) {
         this.upvotes = upvotes;
     }
 
