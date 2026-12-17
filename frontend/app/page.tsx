@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import CookieBanner from "../components/CookieBanner";
 import TbilisiMap from "../components/TbilisiMap";
+import CommunityHub from "../components/CommunityHub";
 import {
   getCookie,
   setCookie,
@@ -60,6 +61,7 @@ type NavTab =
   | "SAVED"
   | "MY_REPORTS"
   | "MAP"
+  | "COMMUNITY"
   | "STATS"
   | "MANAGE";
 
@@ -588,6 +590,7 @@ export default function HomePage() {
     { id: "SAVED", ka: "შენახული", en: "Saved" },
     { id: "MY_REPORTS", ka: "ჩემი", en: "My Reports" },
     { id: "MAP", ka: "რუკა", en: "Map" },
+    { id: "COMMUNITY", ka: "ქალაქი", en: "City Hub" },
     { id: "STATS", ka: "სტატისტიკა", en: "Statistics" },
     { id: "MANAGE", ka: "მართვა", en: "Manage", adminOnly: true },
   ];
@@ -838,6 +841,13 @@ export default function HomePage() {
                 handleDistrictChange(d);
                 setActiveTab("ALL");
               }}
+            />
+          ) : activeTab === "COMMUNITY" ? (
+            <CommunityHub
+              lang={lang}
+              issues={issues}
+              userName={user.fullName}
+              myReportCount={myIssueIds.length}
             />
           ) : activeTab === "STATS" ? (
             <div className="space-y-6">
