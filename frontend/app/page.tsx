@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import CookieBanner from "../components/CookieBanner";
+import TbilisiMap from "../components/TbilisiMap";
 import {
   getCookie,
   setCookie,
@@ -58,6 +59,7 @@ type NavTab =
   | "RATING"
   | "SAVED"
   | "MY_REPORTS"
+  | "MAP"
   | "STATS"
   | "MANAGE";
 
@@ -585,6 +587,7 @@ export default function HomePage() {
     { id: "RATING", ka: "რეიტინგი", en: "Priority" },
     { id: "SAVED", ka: "შენახული", en: "Saved" },
     { id: "MY_REPORTS", ka: "ჩემი", en: "My Reports" },
+    { id: "MAP", ka: "რუკა", en: "Map" },
     { id: "STATS", ka: "სტატისტიკა", en: "Statistics" },
     { id: "MANAGE", ka: "მართვა", en: "Manage", adminOnly: true },
   ];
@@ -827,7 +830,16 @@ export default function HomePage() {
             </div>
           )}
 
-          {activeTab === "STATS" ? (
+          {activeTab === "MAP" ? (
+            <TbilisiMap
+              lang={lang}
+              issues={issues}
+              onSelectDistrict={(d) => {
+                handleDistrictChange(d);
+                setActiveTab("ALL");
+              }}
+            />
+          ) : activeTab === "STATS" ? (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-bold text-[#f7f6f2]">
