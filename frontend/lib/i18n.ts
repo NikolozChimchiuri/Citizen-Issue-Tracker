@@ -4,7 +4,7 @@ export type Lang = "ka" | "en";
 
 export function getSavedLang(): Lang {
   const saved = getCookie("tbilisi_lang");
-  return saved === "en" ? "en" : "ka";
+  return saved === "ka" ? "ka" : "en";
 }
 
 export function saveLang(lang: Lang) {

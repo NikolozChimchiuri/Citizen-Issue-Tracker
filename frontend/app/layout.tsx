@@ -17,8 +17,8 @@ const notoGeorgian = Noto_Sans_Georgian({
 });
 
 export const metadata: Metadata = {
-  title: "თბილისი 360 | Tbilisi 360",
-  description: "თბილისის ურბანული გარემოს, დასუფთავებისა და მოქალაქეთა განცხადებების პორტალი",
+  title: "Tbilisi 360 | თბილისი 360",
+  description: "Tbilisi urban environment, cleanup, and citizen issue tracking portal",
 };
 
 export default function RootLayout({
@@ -27,7 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ka" className={`${outfit.variable} ${notoGeorgian.variable}`}>
+    <html lang="en" className={`${outfit.variable} ${notoGeorgian.variable}`}>
       <body className="min-h-screen w-full bg-[#121110] text-[#f3f2ee] antialiased">
         {children}
       </body>

@@ -11,7 +11,7 @@ const API_URL =
 
 export default function AuthPage() {
   const router = useRouter();
-  const [lang, setLang] = useState<Lang>("ka");
+  const [lang, setLang] = useState<Lang>("en");
   const [mode, setMode] = useState<"login" | "register">("login");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -94,15 +94,19 @@ export default function AuthPage() {
 
       {/* Top Navbar */}
       <nav className="relative z-10 flex w-full items-center justify-between border-b border-stone-800/70 px-6 py-5 lg:px-14">
-        <div className="flex items-center gap-3">
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+        <button
+          type="button"
+          onClick={() => router.push("/")}
+          className="group flex items-center gap-3 text-left transition hover:opacity-90"
+        >
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 transition-transform group-hover:scale-125" />
           <div>
-            <span className="text-base font-bold tracking-tight text-[#f7f6f2]">
+            <span className="text-base font-bold tracking-tight text-[#f7f6f2] transition group-hover:text-emerald-300">
               {lang === "ka" ? "თბილისი 360" : "Tbilisi 360"}
             </span>
             <p className="text-xs text-stone-400">{t.hubSubtitle}</p>
           </div>
-        </div>
+        </button>
 
         <div className="flex items-center gap-4">
           <span className="hidden rounded-full border border-stone-800 bg-[#181715] px-3.5 py-1.5 text-xs font-medium text-stone-300 sm:inline-block">

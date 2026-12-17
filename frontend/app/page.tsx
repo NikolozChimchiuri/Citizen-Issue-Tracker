@@ -76,7 +76,7 @@ const CATEGORIES = [
 
 export default function HomePage() {
   const router = useRouter();
-  const [lang, setLang] = useState<Lang>("ka");
+  const [lang, setLang] = useState<Lang>("en");
   const [activeTab, setActiveTab] = useState<NavTab>("ALL");
   const [issues, setIssues] = useState<Issue[]>([]);
   const [savedIds, setSavedIds] = useState<number[]>([]);
