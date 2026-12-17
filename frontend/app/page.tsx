@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import CookieBanner from "../components/CookieBanner";
 import {
@@ -44,7 +44,22 @@ interface Issue {
   comments?: CommentItem[];
 }
 
-type NavTab = "ALL" | "ACTIVE" | "RATING" | "SAVED" | "STATS" | "MANAGE";
+interface NotificationItem {
+  id: string;
+  textKa: string;
+  textEn: string;
+  time: string;
+  read: boolean;
+}
+
+type NavTab =
+  | "ALL"
+  | "ACTIVE"
+  | "RATING"
+  | "SAVED"
+  | "MY_REPORTS"
+  | "STATS"
+  | "MANAGE";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "https://citizen-issue-tracker.onrender.com";
@@ -80,10 +95,17 @@ export default function HomePage() {
   const [activeTab, setActiveTab] = useState<NavTab>("ALL");
   const [issues, setIssues] = useState<Issue[]>([]);
   const [savedIds, setSavedIds] = useState<number[]>([]);
+  const [myIssueIds, setMyIssueIds] = useState<number[]>([]);
+  const [issueImages, setIssueImages] = useState<Record<number, string>>({});
   const [loading, setLoading] = useState(true);
   const [selectedDistrict, setSelectedDistrict] = useState("ყველა უბანი");
   const [selectedStatus, setSelectedStatus] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
+  const [copiedId, setCopiedId] = useState<number | null>(null);
+
+  // Notifications
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [showNotifMenu, setShowNotifMenu] = useState(false);
 
   // Auth states
   const [user, setUser] = useState<UserData | null>(null);
@@ -97,6 +119,8 @@ export default function HomePage() {
   const [district, setDistrict] = useState("საბურთალო");
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [priority, setPriority] = useState("MEDIUM");
+  const [isAnonymous, setIsAnonymous] = useState(false);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   // Comments
@@ -109,11 +133,35 @@ export default function HomePage() {
     saveLang(next);
   };
 
+  const addNotification = (textKa: string, textEn: string) => {
+    const newItem: NotificationItem = {
+      id: Date.now().toString(),
+      textKa,
+      textEn,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      read: false,
+    };
+    setNotifications((prev) => {
+      const updated = [newItem, ...prev].slice(0, 15);
+      localStorage.setItem("tbilisi_notifications", JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  const markAllRead = () => {
+    setNotifications((prev) => {
+      const updated = prev.map((n) => ({ ...n, read: true }));
+      localStorage.setItem("tbilisi_notifications", JSON.stringify(updated));
+      return updated;
+    });
+  };
+
   const handleGoHome = () => {
     setActiveTab("ALL");
     setSelectedStatus("ALL");
     setSelectedDistrict("ყველა უბანი");
     setSearchQuery("");
+    setShowNotifMenu(false);
     router.push("/");
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -136,9 +184,16 @@ export default function HomePage() {
       setUser(JSON.parse(savedUser));
 
       const storedSaved = localStorage.getItem("saved_issue_ids");
-      if (storedSaved) {
-        setSavedIds(JSON.parse(storedSaved));
-      }
+      if (storedSaved) setSavedIds(JSON.parse(storedSaved));
+
+      const storedMine = localStorage.getItem("my_issue_ids");
+      if (storedMine) setMyIssueIds(JSON.parse(storedMine));
+
+      const storedImgs = localStorage.getItem("issue_images_map");
+      if (storedImgs) setIssueImages(JSON.parse(storedImgs));
+
+      const storedNotifs = localStorage.getItem("tbilisi_notifications");
+      if (storedNotifs) setNotifications(JSON.parse(storedNotifs));
 
       const prefs = getCookiePreferences();
       if (prefs?.functional) {
@@ -168,12 +223,54 @@ export default function HomePage() {
 
   const toggleSaveIssue = (id: number) => {
     setSavedIds((prev) => {
-      const updated = prev.includes(id)
-        ? prev.filter((item) => item !== id)
-        : [...prev, id];
+      const exists = prev.includes(id);
+      const updated = exists ? prev.filter((item) => item !== id) : [...prev, id];
       localStorage.setItem("saved_issue_ids", JSON.stringify(updated));
       return updated;
     });
+  };
+
+  const handleShare = (id: number) => {
+    const shareUrl = `${window.location.origin}/?issue=${id}`;
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 1800);
+    });
+  };
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 1.5 * 1024 * 1024) {
+      alert(lang === "ka" ? "ფოტო 1.5MB-ზე ნაკლები უნდა იყოს" : "Image must be under 1.5MB");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setPreviewImage(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleExportCSV = () => {
+    const headers = ["ID", "Title", "District", "Category", "Priority", "Status", "Upvotes"];
+    const rows = issues.map((i) => [
+      i.id,
+      `"${i.title.replace(/"/g, '""')}"`,
+      `"${i.district}"`,
+      `"${i.category}"`,
+      i.priority,
+      i.status,
+      i.upvotes || 0,
+    ]);
+    const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `tbilisi-360-reports-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const fetchIssues = useCallback(async () => {
@@ -211,6 +308,15 @@ export default function HomePage() {
     router.push("/auth");
   };
 
+  // Duplicate detection while typing new report
+  const possibleDuplicates = useMemo(() => {
+    const q = title.trim().toLowerCase();
+    if (q.length < 4) return [];
+    return issues.filter(
+      (i) => i.district === district && i.title.toLowerCase().includes(q)
+    );
+  }, [title, district, issues]);
+
   if (!authChecked || !user || !token) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center bg-[#121110] text-sm text-stone-400">
@@ -228,6 +334,10 @@ export default function HomePage() {
       if (res.ok) {
         const data = await res.json();
         setIssues(data);
+        addNotification(
+          "საჩვენებელი მონაცემები ჩაიტვირთა",
+          "Sample reports loaded"
+        );
       }
     } catch (err) {
       console.error("Seed error:", err);
@@ -240,6 +350,10 @@ export default function HomePage() {
     e.preventDefault();
     setSubmitting(true);
     try {
+      const finalDescription = isAnonymous
+        ? `${description}\n\n[Anonymous]`
+        : description;
+
       const res = await fetch(`${API_URL}/api/issues`, {
         method: "POST",
         headers: {
@@ -248,7 +362,7 @@ export default function HomePage() {
         },
         body: JSON.stringify({
           title,
-          description,
+          description: finalDescription,
           district,
           category,
           priority,
@@ -263,8 +377,29 @@ export default function HomePage() {
       }
 
       if (res.ok) {
+        const created = await res.json();
+        if (created?.id) {
+          setMyIssueIds((prev) => {
+            const updated = [...prev, created.id];
+            localStorage.setItem("my_issue_ids", JSON.stringify(updated));
+            return updated;
+          });
+          if (previewImage) {
+            setIssueImages((prev) => {
+              const updated = { ...prev, [created.id]: previewImage };
+              localStorage.setItem("issue_images_map", JSON.stringify(updated));
+              return updated;
+            });
+          }
+        }
+        addNotification(
+          `ახალი რეპორტი დაემატა: "${title}"`,
+          `New report published: "${title}"`
+        );
         setTitle("");
         setDescription("");
+        setPreviewImage(null);
+        setIsAnonymous(false);
         setShowCreateModal(false);
         fetchIssues();
       }
@@ -303,6 +438,10 @@ export default function HomePage() {
       if (res.ok) {
         const updated = await res.json();
         setIssues((prev) => prev.map((item) => (item.id === id ? updated : item)));
+        addNotification(
+          `რეპორტის სტატუსი შეიცვალა: ${newStatus}`,
+          `Report #${id} status updated to ${newStatus}`
+        );
       }
     } catch (err) {
       console.error("Status error:", err);
@@ -346,6 +485,10 @@ export default function HomePage() {
         );
         setCommentInputs((prev) => ({ ...prev, [issueId]: "" }));
         setExpandedComments((prev) => ({ ...prev, [issueId]: true }));
+        addNotification(
+          `დაამატე კომენტარი რეპორტზე #${issueId}`,
+          `You commented on report #${issueId}`
+        );
       }
     } catch (err) {
       console.error("Comment error:", err);
@@ -356,6 +499,7 @@ export default function HomePage() {
     .filter((issue) => {
       if (activeTab === "ACTIVE" && issue.status === "RESOLVED") return false;
       if (activeTab === "SAVED" && !savedIds.includes(issue.id)) return false;
+      if (activeTab === "MY_REPORTS" && !myIssueIds.includes(issue.id)) return false;
       if (selectedStatus !== "ALL" && issue.status !== selectedStatus) return false;
 
       const q = searchQuery.toLowerCase();
@@ -378,6 +522,15 @@ export default function HomePage() {
     inProgress: issues.filter((i) => i.status === "IN_PROGRESS").length,
     resolved: issues.filter((i) => i.status === "RESOLVED").length,
   };
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
+  const userBadge =
+    myIssueIds.length >= 5
+      ? { ka: "უბნის მცველი", en: "District Guardian" }
+      : myIssueIds.length >= 2
+      ? { ka: "აქტიური მოქალაქე", en: "Active Citizen" }
+      : { ka: "ახალი წევრი", en: "New Member" };
 
   const getStatusLabel = (status: string) => {
     if (status === "OPEN") {
@@ -431,6 +584,7 @@ export default function HomePage() {
     { id: "ACTIVE", ka: "აქტუალური", en: "Active" },
     { id: "RATING", ka: "რეიტინგი", en: "Priority" },
     { id: "SAVED", ka: "შენახული", en: "Saved" },
+    { id: "MY_REPORTS", ka: "ჩემი", en: "My Reports" },
     { id: "STATS", ka: "სტატისტიკა", en: "Statistics" },
     { id: "MANAGE", ka: "მართვა", en: "Manage", adminOnly: true },
   ];
@@ -459,21 +613,21 @@ export default function HomePage() {
                 {lang === "ka" ? "თბილისი 360" : "Tbilisi 360"}
               </span>
               <span className="text-stone-700">|</span>
-              <span className="text-xs font-medium text-stone-400">
+              <span className="hidden text-xs font-medium text-stone-400 sm:inline">
                 {lang === "ka" ? "პორტალი" : "Portal"}
               </span>
             </div>
           </button>
 
           {/* Center Navigation */}
-          <nav className="hidden items-center gap-1 rounded-xl border border-stone-800 bg-[#181715] p-1 md:flex">
+          <nav className="hidden items-center gap-1 rounded-xl border border-stone-800 bg-[#181715] p-1 lg:flex">
             {navItems
               .filter((item) => !item.adminOnly || user.role === "ADMIN")
               .map((item) => (
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
                     activeTab === item.id
                       ? "bg-[#262422] text-[#f7f6f2]"
                       : "text-stone-400 hover:text-stone-200"
@@ -485,7 +639,53 @@ export default function HomePage() {
           </nav>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            {/* Notifications Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowNotifMenu((prev) => !prev);
+                  markAllRead();
+                }}
+                className="relative rounded-lg border border-stone-800 bg-[#181715] px-3 py-1.5 text-xs font-semibold text-stone-300 transition hover:border-stone-700 hover:text-white"
+              >
+                {lang === "ka" ? "შეტყ." : "Alerts"}
+                {unreadCount > 0 && (
+                  <span className="ml-1.5 rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold text-stone-950">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {showNotifMenu && (
+                <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-stone-800 bg-[#181715] p-4 shadow-2xl">
+                  <p className="mb-2 text-xs font-bold text-[#f7f6f2]">
+                    {lang === "ka" ? "ბოლო აქტივობა" : "Recent Activity"}
+                  </p>
+                  {notifications.length === 0 ? (
+                    <p className="text-xs text-stone-500">
+                      {lang === "ka" ? "შეტყობინებები არ არის" : "No notifications yet"}
+                    </p>
+                  ) : (
+                    <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+                      {notifications.map((n) => (
+                        <div
+                          key={n.id}
+                          className="rounded-xl border border-stone-800/70 bg-[#121110] p-2.5 text-xs"
+                        >
+                          <p className="text-stone-200">
+                            {lang === "ka" ? n.textKa : n.textEn}
+                          </p>
+                          <p className="mt-1 text-[10px] text-stone-500">{n.time}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={toggleLanguage}
@@ -522,7 +722,7 @@ export default function HomePage() {
         </div>
 
         {/* Mobile Sub-Nav */}
-        <div className="flex gap-1 overflow-x-auto border-t border-stone-800/60 px-6 py-2 md:hidden">
+        <div className="flex gap-1 overflow-x-auto border-t border-stone-800/60 px-6 py-2 lg:hidden">
           {navItems
             .filter((item) => !item.adminOnly || user.role === "ADMIN")
             .map((item) => (
@@ -553,7 +753,7 @@ export default function HomePage() {
             <div className="space-y-1">
               {[
                 { id: "ALL", ka: "ყველა განცხადება", en: "All Reports", count: stats.total },
-                { id: "OPEN", ka: "დასასუფთავებელი / ღია", en: "Needs Attention", count: stats.open },
+                { id: "OPEN", ka: "ღია / საყურადღებო", en: "Needs Attention", count: stats.open },
                 { id: "IN_PROGRESS", ka: "მუშავდება", en: "In Progress", count: stats.inProgress },
                 { id: "RESOLVED", ka: "მოგვარებული", en: "Resolved", count: stats.resolved },
               ].map((s) => (
@@ -598,8 +798,50 @@ export default function HomePage() {
 
         {/* Main Content */}
         <main className="space-y-6 lg:col-span-9 xl:col-span-10">
+          {/* Profile Banner for MY_REPORTS tab */}
+          {activeTab === "MY_REPORTS" && (
+            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-800 bg-[#171614]/90 p-6 sm:flex-row sm:items-center">
+              <div>
+                <div className="flex items-center gap-3">
+                  <h2 className="text-xl font-bold text-[#f7f6f2]">{user.fullName}</h2>
+                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-0.5 text-xs font-semibold text-emerald-300">
+                    {lang === "ka" ? userBadge.ka : userBadge.en}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-stone-400">{user.email}</p>
+              </div>
+              <div className="flex gap-6 text-center">
+                <div>
+                  <p className="text-lg font-bold text-[#f7f6f2]">{myIssueIds.length}</p>
+                  <p className="text-[11px] text-stone-400">
+                    {lang === "ka" ? "ჩემი რეპორტი" : "Submitted"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-lg font-bold text-emerald-400">{savedIds.length}</p>
+                  <p className="text-[11px] text-stone-400">
+                    {lang === "ka" ? "შენახული" : "Saved"}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
           {activeTab === "STATS" ? (
             <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold text-[#f7f6f2]">
+                  {lang === "ka" ? "ქალაქის სტატისტიკა" : "City Overview"}
+                </h2>
+                <button
+                  type="button"
+                  onClick={handleExportCSV}
+                  className="rounded-xl border border-stone-700 bg-[#181715] px-4 py-2 text-xs font-semibold text-stone-200 transition hover:bg-stone-800"
+                >
+                  {lang === "ka" ? "ექსპორტი (CSV)" : "Export CSV"}
+                </button>
+              </div>
+
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div className="rounded-2xl border border-stone-800/90 bg-[#171614]/90 p-6 backdrop-blur-xl">
                   <p className="text-xs font-medium text-stone-400">
@@ -609,13 +851,13 @@ export default function HomePage() {
                 </div>
                 <div className="rounded-2xl border border-stone-800/90 bg-[#171614]/90 p-6 backdrop-blur-xl">
                   <p className="text-xs font-medium text-amber-300">
-                    {lang === "ka" ? "დასასუფთავებელი" : "Open"}
+                    {lang === "ka" ? "ღია" : "Open"}
                   </p>
                   <p className="mt-2 text-3xl font-bold text-amber-200">{stats.open}</p>
                 </div>
                 <div className="rounded-2xl border border-stone-800/90 bg-[#171614]/90 p-6 backdrop-blur-xl">
                   <p className="text-xs font-medium text-sky-300">
-                    {lang === "ka" ? "მიმდინარე სამუშაოები" : "In Progress"}
+                    {lang === "ka" ? "მიმდინარე" : "In Progress"}
                   </p>
                   <p className="mt-2 text-3xl font-bold text-sky-200">
                     {stats.inProgress}
@@ -623,7 +865,7 @@ export default function HomePage() {
                 </div>
                 <div className="rounded-2xl border border-stone-800/90 bg-[#171614]/90 p-6 backdrop-blur-xl">
                   <p className="text-xs font-medium text-emerald-400">
-                    {lang === "ka" ? "დასუფთავებული" : "Resolved"}
+                    {lang === "ka" ? "მოგვარებული" : "Resolved"}
                   </p>
                   <p className="mt-2 text-3xl font-bold text-emerald-300">
                     {stats.resolved}
@@ -720,19 +962,26 @@ export default function HomePage() {
                       ? "დაამატე ახალი შეტყობინება ან ჩატვირთე საჩვენებელი მონაცემები"
                       : "Submit a new report or load sample data"}
                   </p>
-                  <button
-                    onClick={handleSeedDemo}
-                    className="mt-5 rounded-xl bg-[#f3f2ee] px-5 py-2.5 text-xs font-semibold text-[#121110] transition hover:bg-white"
-                  >
-                    {lang === "ka"
-                      ? "საჩვენებელი მონაცემების ჩატვირთვა"
-                      : "Load Sample Data"}
-                  </button>
+                  {activeTab !== "MY_REPORTS" && (
+                    <button
+                      onClick={handleSeedDemo}
+                      className="mt-5 rounded-xl bg-[#f3f2ee] px-5 py-2.5 text-xs font-semibold text-[#121110] transition hover:bg-white"
+                    >
+                      {lang === "ka"
+                        ? "საჩვენებელი მონაცემების ჩატვირთვა"
+                        : "Load Sample Data"}
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="space-y-4">
                   {displayedIssues.map((issue) => {
                     const isSaved = savedIds.includes(issue.id);
+                    const attachedPhoto = issueImages[issue.id];
+                    const canManage =
+                      (activeTab === "MANAGE" && user.role === "ADMIN") ||
+                      myIssueIds.includes(issue.id);
+
                     return (
                       <div
                         key={issue.id}
@@ -754,12 +1003,22 @@ export default function HomePage() {
                             <h3 className="text-lg font-bold text-[#f7f6f2]">
                               {issue.title}
                             </h3>
-                            <p className="max-w-4xl text-sm leading-relaxed text-stone-400">
+                            <p className="max-w-4xl whitespace-pre-line text-sm leading-relaxed text-stone-400">
                               {issue.description}
                             </p>
+
+                            {attachedPhoto && (
+                              <div className="pt-2">
+                                <img
+                                  src={attachedPhoto}
+                                  alt={issue.title}
+                                  className="max-h-64 rounded-xl border border-stone-800 object-cover"
+                                />
+                              </div>
+                            )}
                           </div>
 
-                          <div className="flex shrink-0 items-center gap-2">
+                          <div className="flex shrink-0 flex-wrap items-center gap-2">
                             <button
                               onClick={() => handleUpvote(issue.id)}
                               className="rounded-xl border border-stone-800 bg-[#11100f] px-3.5 py-2 text-xs font-semibold text-stone-200 transition hover:border-stone-600 hover:text-white"
@@ -784,25 +1043,40 @@ export default function HomePage() {
                                 : "Save"}
                             </button>
 
-                            {activeTab === "MANAGE" && user.role === "ADMIN" && (
+                            <button
+                              onClick={() => handleShare(issue.id)}
+                              className="rounded-xl border border-stone-800 bg-[#11100f] px-3.5 py-2 text-xs font-semibold text-stone-400 transition hover:text-stone-200"
+                            >
+                              {copiedId === issue.id
+                                ? lang === "ka"
+                                  ? "დაკოპირდა"
+                                  : "Copied"
+                                : lang === "ka"
+                                ? "გაზიარება"
+                                : "Share"}
+                            </button>
+
+                            {canManage && (
                               <div className="flex items-center gap-2">
-                                <select
-                                  value={issue.status}
-                                  onChange={(e) =>
-                                    handleStatusChange(issue.id, e.target.value)
-                                  }
-                                  className="rounded-xl border border-stone-800 bg-[#11100f] px-3 py-2 text-xs font-medium text-[#f3f2ee] outline-none"
-                                >
-                                  <option value="OPEN">
-                                    {lang === "ka" ? "ღია" : "Open"}
-                                  </option>
-                                  <option value="IN_PROGRESS">
-                                    {lang === "ka" ? "მუშავდება" : "In Progress"}
-                                  </option>
-                                  <option value="RESOLVED">
-                                    {lang === "ka" ? "მოგვარებული" : "Resolved"}
-                                  </option>
-                                </select>
+                                {user.role === "ADMIN" && (
+                                  <select
+                                    value={issue.status}
+                                    onChange={(e) =>
+                                      handleStatusChange(issue.id, e.target.value)
+                                    }
+                                    className="rounded-xl border border-stone-800 bg-[#11100f] px-3 py-2 text-xs font-medium text-[#f3f2ee] outline-none"
+                                  >
+                                    <option value="OPEN">
+                                      {lang === "ka" ? "ღია" : "Open"}
+                                    </option>
+                                    <option value="IN_PROGRESS">
+                                      {lang === "ka" ? "მუშავდება" : "In Progress"}
+                                    </option>
+                                    <option value="RESOLVED">
+                                      {lang === "ka" ? "მოგვარებული" : "Resolved"}
+                                    </option>
+                                  </select>
+                                )}
                                 <button
                                   onClick={() => handleDelete(issue.id)}
                                   className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
@@ -887,7 +1161,7 @@ export default function HomePage() {
       {/* Create Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
-          <div className="w-full max-w-lg rounded-2xl border border-stone-800 bg-[#181715] p-7 text-[#f3f2ee] shadow-2xl">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-stone-800 bg-[#181715] p-7 text-[#f3f2ee] shadow-2xl">
             <div className="mb-5 flex items-center justify-between">
               <h2 className="text-lg font-bold text-[#f7f6f2]">
                 {lang === "ka"
@@ -919,6 +1193,18 @@ export default function HomePage() {
                   }
                   className="w-full rounded-xl border border-stone-800 bg-[#11100f] px-4 py-2.5 text-sm text-[#f3f2ee] placeholder-stone-500 outline-none focus:border-stone-600"
                 />
+
+                {/* Duplicate Check Warning */}
+                {possibleDuplicates.length > 0 && (
+                  <div className="mt-2 rounded-xl border border-amber-400/25 bg-amber-400/10 p-3 text-xs text-amber-200">
+                    {lang === "ka"
+                      ? "მსგავსი განცხადება ამ უბანში უკვე არსებობს:"
+                      : "Similar report already exists in this district:"}{" "}
+                    <span className="font-semibold">
+                      {possibleDuplicates[0].title}
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -993,6 +1279,41 @@ export default function HomePage() {
                   className="w-full rounded-xl border border-stone-800 bg-[#11100f] px-4 py-2.5 text-sm text-[#f3f2ee] placeholder-stone-500 outline-none focus:border-stone-600"
                 />
               </div>
+
+              {/* Photo Attachment */}
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-stone-300">
+                  {lang === "ka" ? "ფოტოს მიმაგრება (არასავალდებულო)" : "Attach Photo (optional)"}
+                </label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="w-full rounded-xl border border-stone-800 bg-[#11100f] px-3 py-2 text-xs text-stone-400 file:mr-3 file:rounded-lg file:border-0 file:bg-stone-800 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-stone-200 hover:file:bg-stone-700"
+                />
+                {previewImage && (
+                  <img
+                    src={previewImage}
+                    alt="Preview"
+                    className="mt-2 max-h-40 rounded-xl border border-stone-800 object-cover"
+                  />
+                )}
+              </div>
+
+              {/* Anonymous Toggle */}
+              <label className="flex cursor-pointer items-center gap-2.5 text-xs text-stone-300">
+                <input
+                  type="checkbox"
+                  checked={isAnonymous}
+                  onChange={(e) => setIsAnonymous(e.target.checked)}
+                  className="h-4 w-4 accent-emerald-500"
+                />
+                <span>
+                  {lang === "ka"
+                    ? "გამოქვეყნდეს ანონიმურად"
+                    : "Publish anonymously"}
+                </span>
+              </label>
 
               <button
                 type="submit"
