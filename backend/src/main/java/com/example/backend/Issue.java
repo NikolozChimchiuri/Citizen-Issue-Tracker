@@ -3,12 +3,14 @@ package com.example.backend;
 import jakarta.persistence.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "issues", indexes = {
     @Index(name = "idx_issue_district", columnList = "district"),
     @Index(name = "idx_issue_status", columnList = "status"),
-    @Index(name = "idx_issue_category", columnList = "category")
+    @Index(name = "idx_issue_category", columnList = "category"),
+    @Index(name = "idx_issue_public_id", columnList = "publicId", unique = true)
 })
 public class Issue implements Serializable {
 
@@ -17,6 +19,9 @@ public class Issue implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(unique = true, nullable = false, updatable = false, length = 32)
+    private String publicId;
 
     @Column(nullable = false)
     private String title;
@@ -34,12 +39,27 @@ public class Issue implements Serializable {
 
     public Issue() {}
 
+    @PrePersist
+    public void ensurePublicId() {
+        if (this.publicId == null || this.publicId.isBlank()) {
+            this.publicId = UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+        }
+    }
+
     public Long getId() {
         return id;
     }
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getPublicId() {
+        return publicId;
+    }
+
+    public void setPublicId(String publicId) {
+        this.publicId = publicId;
     }
 
     public String getTitle() {

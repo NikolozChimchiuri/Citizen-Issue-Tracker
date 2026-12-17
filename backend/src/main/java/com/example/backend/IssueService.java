@@ -3,9 +3,9 @@ package com.example.backend;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
-import java.util.Objects;
+import java.util.Optional;
 
 @Service
 public class IssueService {
@@ -16,37 +16,34 @@ public class IssueService {
         this.issueRepository = issueRepository;
     }
 
-    @Cacheable(value = "issues", key = "#district == null || #district.isEmpty() ? 'all' : #district")
-    public List<Issue> getIssues(String district) {
-        if (district != null && !district.isEmpty()) {
-            return issueRepository.findByDistrict(district);
-        }
+    @Cacheable(value = "issues", key = "'all'")
+    public List<Issue> getAllIssues() {
         return issueRepository.findAll();
     }
 
-    @CacheEvict(value = "issues", allEntries = true)
-    public Issue createIssue(Issue issue) {
-        return issueRepository.save(Objects.requireNonNull(issue));
+    @Cacheable(value = "issues", key = "#id")
+    public Optional<Issue> getIssueById(Long id) {
+        return issueRepository.findById(id);
+    }
+
+    @Cacheable(value = "issues", key = "#publicId")
+    public Optional<Issue> getIssueByPublicId(String publicId) {
+        return issueRepository.findByPublicId(publicId);
     }
 
     @CacheEvict(value = "issues", allEntries = true)
-    public Issue upvoteIssue(Long id) {
-        Issue issue = issueRepository.findById(Objects.requireNonNull(id))
-                .orElseThrow(() -> new RuntimeException("Issue not found: " + id));
-        issue.setUpvotes(issue.getUpvotes() + 1);
-        return issueRepository.save(issue);
-    }
-
-    @CacheEvict(value = "issues", allEntries = true)
-    public Issue updateStatus(Long id, String status) {
-        Issue issue = issueRepository.findById(Objects.requireNonNull(id))
-                .orElseThrow(() -> new RuntimeException("Issue not found: " + id));
-        issue.setStatus(status);
+    public Issue saveIssue(Issue issue) {
         return issueRepository.save(issue);
     }
 
     @CacheEvict(value = "issues", allEntries = true)
     public void deleteIssue(Long id) {
-        issueRepository.deleteById(Objects.requireNonNull(id));
+        issueRepository.deleteById(id);
+    }
+
+    @Transactional
+    @CacheEvict(value = "issues", allEntries = true)
+    public void deleteByPublicId(String publicId) {
+        issueRepository.deleteByPublicId(publicId);
     }
 }
