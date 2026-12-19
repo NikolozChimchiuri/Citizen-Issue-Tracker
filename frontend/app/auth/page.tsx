@@ -60,7 +60,8 @@ export default function AuthPage() {
         "w-full rounded-xl border border-stone-700 bg-[#11100f] px-4 py-3 text-sm !text-[#f3f2ee] placeholder:!text-stone-500 focus:border-emerald-500 outline-none",
       formButtonPrimary:
         "w-full rounded-xl bg-[#f3f2ee] py-3 text-sm font-semibold !text-[#121110] hover:bg-white transition",
-      footer: "hidden",
+      footer: "hidden !hidden",
+      footerAction: "hidden !hidden",
     },
   };
 
@@ -98,9 +99,7 @@ export default function AuthPage() {
         </button>
 
         <div className="flex items-center gap-4">
-          <span className="hidden rounded-full border border-stone-800 bg-[#181715] px-3.5 py-1.5 text-xs font-medium text-stone-300 sm:inline-block">
-            {t.systemActive}
-          </span>
+
 
           <button
             type="button"

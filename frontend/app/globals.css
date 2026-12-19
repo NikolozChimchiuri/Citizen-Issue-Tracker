@@ -24,3 +24,6 @@
     cursor: not-allowed;
   }
 }
+.cl-footer {
+  display: none !important;
+}
