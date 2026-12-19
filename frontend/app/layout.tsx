@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Outfit, Noto_Sans_Georgian } from "next/font/google";
+import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "sonner";
 import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
@@ -29,12 +30,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${outfit.variable} ${notoGeorgian.variable}`}>
-      <body className="min-h-screen w-full bg-[#121110] text-[#f3f2ee] antialiased">
-        {children}
-        <Toaster position="bottom-right" richColors theme="dark" />
-        <Analytics />
-      </body>
-    </html>
+    <ClerkProvider>
+      <html lang="en" className={`${outfit.variable} ${notoGeorgian.variable}`}>
+        <body className="min-h-screen w-full bg-[#121110] text-[#f3f2ee] antialiased">
+          {children}
+          <Toaster position="bottom-right" richColors theme="dark" />
+          <Analytics />
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }
