@@ -10,7 +10,7 @@ export default function AuthPage() {
   const router = useRouter();
   const { isSignedIn, isLoaded } = useAuth();
   const [lang, setLang] = useState<Lang>("en");
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"login" | "signin">("signin");
 
   const t = translations[lang];
 
@@ -30,33 +30,36 @@ export default function AuthPage() {
     saveLang(next);
   };
 
+  // გასწორებული, მკაფიო ფერები Clerk-ისთვის
   const clerkAppearance = {
     variables: {
-      colorPrimary: "#10b981",
+      colorPrimary: "#10b981", // emerald-500
       colorBackground: "#181715",
       colorText: "#f3f2ee",
       colorTextSecondary: "#a8a29e",
+      colorTextOnPrimaryBackground: "#121110",
       colorInputBackground: "#11100f",
       colorInputText: "#f3f2ee",
+      colorNeutral: "#f3f2ee",
       colorDanger: "#f43f5e",
       borderRadius: "0.75rem",
     },
     elements: {
       rootBox: "w-full",
       cardBox: "w-full shadow-none border-0 bg-transparent",
-      card: "w-full shadow-none border-0 bg-transparent p-0",
+      card: "w-full shadow-none border-0 bg-transparent p-0 gap-4",
       headerTitle: "hidden",
       headerSubtitle: "hidden",
       socialButtonsBlockButton:
-        "rounded-xl border border-stone-800 bg-[#11100f] text-[#f3f2ee] hover:bg-[#242220] hover:border-stone-700 transition",
-      socialButtonsBlockButtonText: "text-sm font-medium text-[#f3f2ee]",
-      dividerLine: "bg-stone-800",
-      dividerText: "text-xs text-stone-500",
-      formFieldLabel: "text-xs font-medium text-stone-300",
+        "w-full rounded-xl border border-stone-700 bg-[#22201d] py-3 text-sm font-medium text-[#f3f2ee] hover:bg-[#2c2a26] hover:border-stone-600 transition",
+      socialButtonsBlockButtonText: "!text-[#f3f2ee] font-medium",
+      dividerLine: "bg-stone-700",
+      dividerText: "!text-stone-400 text-xs",
+      formFieldLabel: "!text-stone-300 text-xs font-medium",
       formFieldInput:
-        "rounded-xl border border-stone-800 bg-[#11100f] px-4 py-3 text-sm text-[#f3f2ee] placeholder-stone-500 focus:border-emerald-500/60",
+        "w-full rounded-xl border border-stone-700 bg-[#11100f] px-4 py-3 text-sm !text-[#f3f2ee] placeholder:!text-stone-500 focus:border-emerald-500 outline-none",
       formButtonPrimary:
-        "rounded-xl bg-[#f3f2ee] py-3 text-sm font-semibold text-[#121110] hover:bg-white transition",
+        "w-full rounded-xl bg-[#f3f2ee] py-3 text-sm font-semibold !text-[#121110] hover:bg-white transition",
       footer: "hidden",
     },
   };
@@ -159,7 +162,7 @@ export default function AuthPage() {
           </div>
         </div>
 
-        {/* Clerk Auth Card */}
+        {/* Auth Card */}
         <div className="lg:col-span-5">
           <div className="rounded-2xl border border-stone-800 bg-[#181715]/95 p-8 text-[#f3f2ee] shadow-2xl backdrop-blur-xl">
             <div className="mb-6">
@@ -168,14 +171,16 @@ export default function AuthPage() {
                   ? lang === "ka"
                     ? "შესვლა"
                     : "Log in"
-                  : t.regHeading}
+                  : lang === "ka"
+                  ? "Sign in / ანგარიშის შექმნა"
+                  : "Sign in"}
               </h2>
               <p className="mt-1 text-sm text-stone-400">
                 {mode === "login" ? t.loginSub : t.regSub}
               </p>
             </div>
 
-            {/* Log in first, Register second */}
+            {/* Log in | Sign in */}
             <div className="mb-6 grid grid-cols-2 rounded-xl border border-stone-800 bg-[#11100f] p-1">
               <button
                 type="button"
@@ -190,14 +195,14 @@ export default function AuthPage() {
               </button>
               <button
                 type="button"
-                onClick={() => setMode("register")}
+                onClick={() => setMode("signin")}
                 className={`rounded-lg py-2.5 text-sm font-semibold transition ${
-                  mode === "register"
+                  mode === "signin"
                     ? "bg-[#242220] text-[#f7f6f2]"
                     : "text-stone-400 hover:text-stone-200"
                 }`}
               >
-                {t.newAccountTab}
+                Sign in
               </button>
             </div>
 
