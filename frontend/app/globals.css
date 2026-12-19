@@ -27,3 +27,7 @@
 .cl-footer {
   display: none !important;
 }
+/* Apple-ის ლოგოს გათეთრება ბნელ თემაში */
+.cl-socialButtonsProviderIcon__apple {
+  filter: invert(1) brightness(2);
+}
