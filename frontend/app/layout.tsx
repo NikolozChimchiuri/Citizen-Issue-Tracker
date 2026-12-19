@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Outfit, Noto_Sans_Georgian } from "next/font/google";
 import { Toaster } from "sonner";
+import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -32,6 +33,7 @@ export default function RootLayout({
       <body className="min-h-screen w-full bg-[#121110] text-[#f3f2ee] antialiased">
         {children}
         <Toaster position="bottom-right" richColors theme="dark" />
+        <Analytics />
       </body>
     </html>
   );
