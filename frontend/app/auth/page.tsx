@@ -10,7 +10,7 @@ export default function AuthPage() {
   const router = useRouter();
   const { isSignedIn, isLoaded } = useAuth();
   const [lang, setLang] = useState<Lang>("en");
-  const [mode, setMode] = useState<"login" | "signin">("signin");
+  const [mode, setMode] = useState<"login" | "signup">("login");
 
   const t = translations[lang];
 
@@ -30,10 +30,9 @@ export default function AuthPage() {
     saveLang(next);
   };
 
-  // გასწორებული, მკაფიო ფერები Clerk-ისთვის
   const clerkAppearance = {
     variables: {
-      colorPrimary: "#10b981", // emerald-500
+      colorPrimary: "#10b981",
       colorBackground: "#181715",
       colorText: "#f3f2ee",
       colorTextSecondary: "#a8a29e",
@@ -99,8 +98,6 @@ export default function AuthPage() {
         </button>
 
         <div className="flex items-center gap-4">
-
-
           <button
             type="button"
             onClick={toggleLanguage}
@@ -171,15 +168,15 @@ export default function AuthPage() {
                     ? "შესვლა"
                     : "Log in"
                   : lang === "ka"
-                  ? "Sign in / ანგარიშის შექმნა"
-                  : "Sign in"}
+                  ? "რეგისტრაცია"
+                  : "Sign up"}
               </h2>
               <p className="mt-1 text-sm text-stone-400">
                 {mode === "login" ? t.loginSub : t.regSub}
               </p>
             </div>
 
-            {/* Log in | Sign in */}
+            {/* Log in | Sign up */}
             <div className="mb-6 grid grid-cols-2 rounded-xl border border-stone-800 bg-[#11100f] p-1">
               <button
                 type="button"
@@ -194,14 +191,14 @@ export default function AuthPage() {
               </button>
               <button
                 type="button"
-                onClick={() => setMode("signin")}
+                onClick={() => setMode("signup")}
                 className={`rounded-lg py-2.5 text-sm font-semibold transition ${
-                  mode === "signin"
+                  mode === "signup"
                     ? "bg-[#242220] text-[#f7f6f2]"
                     : "text-stone-400 hover:text-stone-200"
                 }`}
               >
-                Sign in
+                {lang === "ka" ? "რეგისტრაცია" : "Sign up"}
               </button>
             </div>
 
