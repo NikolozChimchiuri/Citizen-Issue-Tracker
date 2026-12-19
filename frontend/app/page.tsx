@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useAuth, useUser, useClerk } from "@clerk/nextjs";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { MapPin, Trash2, ExternalLink } from "lucide-react";
@@ -31,7 +32,7 @@ import {
 } from "../lib/i18n";
 
 interface UserData {
-  id: number;
+  id: string;
   fullName: string;
   email: string;
   role: string;
@@ -106,6 +107,10 @@ const CATEGORIES = [
 
 export default function HomePage() {
   const router = useRouter();
+  const { isSignedIn, isLoaded, getToken } = useAuth();
+  const { user: clerkUser } = useUser();
+  const { signOut } = useClerk();
+
   const [lang, setLang] = useState<Lang>("en");
   const [activeTab, setActiveTab] = useState<NavTab>("ALL");
   const [issues, setIssues] = useState<Issue[]>([]);
@@ -123,7 +128,6 @@ export default function HomePage() {
 
   const [user, setUser] = useState<UserData | null>(null);
   const [token, setToken] = useState<string | null>(null);
-  const [authChecked, setAuthChecked] = useState(false);
 
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [title, setTitle] = useState("");
@@ -179,50 +183,55 @@ export default function HomePage() {
     }
   };
 
+  // ✅ Clerk-ის ავტორიზაციის შემოწმება (უსასრულო რედირექტის გარეშე)
   useEffect(() => {
     setLang(getSavedLang());
 
-    const savedToken = getCookie("auth_token") || localStorage.getItem("token");
-    const savedUser = getCookie("auth_user") || localStorage.getItem("user");
+    if (!isLoaded) return;
 
-    if (!savedToken || !savedUser) {
+    if (!isSignedIn) {
       router.replace("/auth");
       return;
     }
 
-    try {
-      setToken(savedToken);
-      setUser(JSON.parse(savedUser));
+    const storedSaved = localStorage.getItem("saved_issue_ids");
+    if (storedSaved) setSavedIds(JSON.parse(storedSaved));
 
-      const storedSaved = localStorage.getItem("saved_issue_ids");
-      if (storedSaved) setSavedIds(JSON.parse(storedSaved));
+    const storedMine = localStorage.getItem("my_issue_ids");
+    if (storedMine) setMyIssueIds(JSON.parse(storedMine));
 
-      const storedMine = localStorage.getItem("my_issue_ids");
-      if (storedMine) setMyIssueIds(JSON.parse(storedMine));
+    const storedImgs = localStorage.getItem("issue_images_map");
+    if (storedImgs) setIssueImages(JSON.parse(storedImgs));
 
-      const storedImgs = localStorage.getItem("issue_images_map");
-      if (storedImgs) setIssueImages(JSON.parse(storedImgs));
+    const storedNotifs = localStorage.getItem("tbilisi_notifications");
+    if (storedNotifs) setNotifications(JSON.parse(storedNotifs));
 
-      const storedNotifs = localStorage.getItem("tbilisi_notifications");
-      if (storedNotifs) setNotifications(JSON.parse(storedNotifs));
-
-      const prefs = getCookiePreferences();
-      if (prefs?.functional) {
-        const savedDistrict = getCookie("preferred_district");
-        if (savedDistrict && DISTRICTS.includes(savedDistrict)) {
-          setSelectedDistrict(savedDistrict);
-        }
+    const prefs = getCookiePreferences();
+    if (prefs?.functional) {
+      const savedDistrict = getCookie("preferred_district");
+      if (savedDistrict && DISTRICTS.includes(savedDistrict)) {
+        setSelectedDistrict(savedDistrict);
       }
-
-      setAuthChecked(true);
-    } catch {
-      deleteCookie("auth_token");
-      deleteCookie("auth_user");
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      router.replace("/auth");
     }
-  }, [router]);
+
+    if (clerkUser) {
+      const role = (clerkUser.publicMetadata?.role as string) || "USER";
+      setUser({
+        id: clerkUser.id,
+        fullName:
+          clerkUser.fullName ||
+          clerkUser.username ||
+          clerkUser.primaryEmailAddress?.emailAddress?.split("@")[0] ||
+          "Citizen",
+        email: clerkUser.primaryEmailAddress?.emailAddress || "",
+        role,
+      });
+    }
+
+    getToken().then((t) => {
+      if (t) setToken(t);
+    });
+  }, [isLoaded, isSignedIn, clerkUser, getToken, router]);
 
   const handleDistrictChange = (newDistrict: string) => {
     setSelectedDistrict(newDistrict);
@@ -340,19 +349,17 @@ export default function HomePage() {
   }, [selectedDistrict, lang]);
 
   useEffect(() => {
-    if (authChecked && user && token) {
+    if (isLoaded && isSignedIn) {
       fetchIssues();
     }
-  }, [fetchIssues, authChecked, user, token]);
+  }, [fetchIssues, isLoaded, isSignedIn]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     deleteCookie("auth_token");
     deleteCookie("auth_user");
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    setToken(null);
-    setUser(null);
-    router.push("/auth");
+    await signOut({ redirectUrl: "/auth" });
   };
 
   const possibleDuplicates = useMemo(() => {
@@ -363,7 +370,7 @@ export default function HomePage() {
     );
   }, [title, district, issues]);
 
-  if (!authChecked || !user || !token) {
+  if (!isLoaded || !isSignedIn || !user) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center bg-[#121110] text-sm text-stone-400">
         {lang === "ka" ? "იტვირთება..." : "Loading..."}
@@ -383,7 +390,7 @@ export default function HomePage() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
           title,
@@ -395,11 +402,6 @@ export default function HomePage() {
           upvotes: 1,
         }),
       });
-
-      if (res.status === 401 || res.status === 403) {
-        handleLogout();
-        return;
-      }
 
       if (res.ok) {
         const created = await res.json();
@@ -441,7 +443,7 @@ export default function HomePage() {
     try {
       const res = await fetch(`${API_URL}/api/issues/${id}/upvote`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (res.ok) {
         const updated = await res.json();
@@ -458,7 +460,7 @@ export default function HomePage() {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({ status: newStatus }),
       });
@@ -478,7 +480,7 @@ export default function HomePage() {
     try {
       const res = await fetch(`${API_URL}/api/issues/${id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (res.ok) {
         setIssues((prev) => prev.filter((item) => item.id !== id));
@@ -500,7 +502,7 @@ export default function HomePage() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
           author: user.fullName || (lang === "ka" ? "მოქალაქე" : "Citizen"),
@@ -885,20 +887,16 @@ export default function HomePage() {
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex items-center gap-2">
                           <button
                             onClick={() => handleUpvote(issue.id)}
-                            className="rounded-lg border border-stone-800 bg-[#1c1b19] px-3 py-1.5 text-xs font-semibold text-stone-200 hover:border-emerald-500/40"
+                            className="rounded-lg border border-stone-800 bg-[#1c1b19] px-3 py-1.5 text-xs font-semibold text-stone-200 hover:border-emerald-500/40 hover:text-emerald-300"
                           >
-                            {lang === "ka" ? "მხარდაჭერა" : "Support"} ({issue.upvotes || 0})
+                            ▲ {issue.upvotes || 0}
                           </button>
                           <button
                             onClick={() => toggleSaveIssue(issue.id)}
-                            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-                              savedIds.includes(issue.id)
-                                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                                : "border-stone-800 bg-[#1c1b19] text-stone-300"
-                            }`}
+                            className="rounded-lg border border-stone-800 bg-[#1c1b19] px-3 py-1.5 text-xs font-medium text-stone-300 hover:border-stone-700"
                           >
                             {savedIds.includes(issue.id)
                               ? lang === "ka"
@@ -910,7 +908,7 @@ export default function HomePage() {
                           </button>
                           <button
                             onClick={() => handleShare(issue.id)}
-                            className="rounded-lg border border-stone-800 bg-[#1c1b19] px-3 py-1.5 text-xs font-semibold text-stone-300"
+                            className="rounded-lg border border-stone-800 bg-[#1c1b19] px-3 py-1.5 text-xs font-medium text-stone-300 hover:border-stone-700"
                           >
                             {copiedId === issue.id
                               ? lang === "ka"
@@ -922,26 +920,25 @@ export default function HomePage() {
                           </button>
                           <Link
                             href={`/issues/${issue.id}`}
-                            className="flex items-center gap-1 rounded-lg border border-stone-800 bg-[#1c1b19] px-3 py-1.5 text-xs font-semibold text-stone-300 hover:text-white"
+                            className="rounded-lg border border-stone-800 bg-[#1c1b19] p-1.5 text-stone-400 hover:text-white"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
-                            {lang === "ka" ? "დეტალები" : "Details"}
                           </Link>
-
-                          {(user.role === "ADMIN" || myIssueIds.includes(issue.id)) && (
+                          {user.role === "ADMIN" && (
                             <button
                               onClick={() => handleDelete(issue.id)}
-                              className="flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
+                              className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-1.5 text-rose-300 hover:bg-rose-500/20"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
-                              {lang === "ka" ? "წაშლა" : "Delete"}
                             </button>
                           )}
                         </div>
                       </div>
 
-                      <h3 className="mt-4 text-lg font-bold text-[#f7f6f2]">{issue.title}</h3>
-                      <p className="mt-1 whitespace-pre-line text-sm text-stone-300">
+                      <h3 className="mt-4 text-lg font-bold text-[#f7f6f2]">
+                        {issue.title}
+                      </h3>
+                      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-stone-400">
                         {issue.description}
                       </p>
 
@@ -949,20 +946,23 @@ export default function HomePage() {
                         <img
                           src={issueImages[issue.id]}
                           alt={issue.title}
-                          className="mt-4 max-h-64 rounded-xl border border-stone-800 object-cover"
+                          className="mt-4 max-h-64 w-full rounded-xl border border-stone-800 object-cover"
                         />
                       )}
 
                       {user.role === "ADMIN" && (
-                        <div className="mt-4 flex flex-wrap gap-2 border-t border-stone-800/70 pt-3">
+                        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-stone-800/70 pt-4">
+                          <span className="text-xs text-stone-500">
+                            {lang === "ka" ? "სტატუსის შეცვლა:" : "Change status:"}
+                          </span>
                           {["OPEN", "IN_PROGRESS", "RESOLVED"].map((st) => (
                             <button
                               key={st}
                               onClick={() => handleStatusChange(issue.id, st)}
-                              className={`rounded-md px-2.5 py-1 text-[11px] font-semibold ${
+                              className={`rounded-md px-2.5 py-1 text-xs font-medium ${
                                 issue.status === st
-                                  ? "bg-emerald-500 text-stone-950"
-                                  : "bg-stone-800 text-stone-300 hover:bg-stone-700"
+                                  ? "bg-emerald-500/20 text-emerald-300"
+                                  : "bg-[#1c1b19] text-stone-400 hover:text-white"
                               }`}
                             >
                               {st}
@@ -971,37 +971,8 @@ export default function HomePage() {
                         </div>
                       )}
 
-                      <div className="mt-4 border-t border-stone-800/70 pt-3">
-                        <button
-                          onClick={() =>
-                            setExpandedComments((prev) => ({
-                              ...prev,
-                              [issue.id]: !prev[issue.id],
-                            }))
-                          }
-                          className="text-xs font-medium text-stone-400 hover:text-stone-200"
-                        >
-                          {lang === "ka" ? "კომენტარები" : "Comments"} (
-                          {issue.comments?.length || 0})
-                        </button>
-
-                        {expandedComments[issue.id] && (
-                          <div className="mt-3 space-y-2">
-                            {(issue.comments || []).map((c) => (
-                              <div
-                                key={c.id}
-                                className="rounded-xl border border-stone-800/70 bg-[#121110] p-2.5 text-xs"
-                              >
-                                <span className="font-semibold text-emerald-400">
-                                  {c.author}:
-                                </span>{" "}
-                                <span className="text-stone-300">{c.text}</span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
-                        <div className="mt-3 flex gap-2">
+                      <div className="mt-4 border-t border-stone-800/70 pt-4">
+                        <div className="flex items-center gap-2">
                           <input
                             type="text"
                             value={commentInputs[issue.id] || ""}
@@ -1012,17 +983,55 @@ export default function HomePage() {
                               }))
                             }
                             placeholder={
-                              lang === "ka" ? "დაწერე კომენტარი..." : "Write a comment..."
+                              lang === "ka" ? "დაამატე კომენტარი..." : "Add a comment..."
                             }
-                            className="flex-1 rounded-xl border border-stone-800 bg-[#121110] px-3 py-2 text-xs text-[#f3f2ee] placeholder:text-stone-500 focus:border-emerald-500 focus:outline-none"
+                            className="flex-1 rounded-lg border border-stone-800 bg-[#121110] px-3 py-2 text-xs text-[#f3f2ee] placeholder:text-stone-500 focus:border-emerald-500 focus:outline-none"
                           />
                           <button
                             onClick={() => handleAddComment(issue.id)}
-                            className="rounded-xl bg-[#f3f2ee] px-4 py-2 text-xs font-semibold text-[#121110]"
+                            className="rounded-lg bg-[#242220] px-3.5 py-2 text-xs font-semibold text-stone-200 hover:bg-stone-700"
                           >
-                            {lang === "ka" ? "გაგზავნა" : "Send"}
+                            {lang === "ka" ? "გაგზავნა" : "Post"}
                           </button>
                         </div>
+
+                        {issue.comments && issue.comments.length > 0 && (
+                          <div className="mt-3 space-y-2">
+                            <button
+                              onClick={() =>
+                                setExpandedComments((prev) => ({
+                                  ...prev,
+                                  [issue.id]: !prev[issue.id],
+                                }))
+                              }
+                              className="text-xs font-medium text-stone-400 hover:text-stone-200"
+                            >
+                              {expandedComments[issue.id]
+                                ? lang === "ka"
+                                  ? "კომენტარების დამალვა"
+                                  : "Hide comments"
+                                : lang === "ka"
+                                ? `კომენტარების ნახვა (${issue.comments.length})`
+                                : `View comments (${issue.comments.length})`}
+                            </button>
+
+                            {expandedComments[issue.id] && (
+                              <div className="space-y-2 pl-2">
+                                {issue.comments.map((c) => (
+                                  <div
+                                    key={c.id}
+                                    className="rounded-xl border border-stone-800/70 bg-[#121110] p-3 text-xs"
+                                  >
+                                    <span className="font-semibold text-emerald-400">
+                                      {c.author}
+                                    </span>
+                                    <p className="mt-1 text-stone-300">{c.text}</p>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </motion.div>
                   ))}
@@ -1033,15 +1042,27 @@ export default function HomePage() {
         </main>
       </div>
 
-      {/* Create Report Modal */}
+      {/* Create Issue Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl border border-stone-800 bg-[#171614] p-6 shadow-2xl">
-            <h2 className="mb-4 text-lg font-bold text-[#f7f6f2]">
-              {lang === "ka" ? "ახალი შეტყობინება" : "New Report"}
-            </h2>
+          <div className="w-full max-w-lg rounded-2xl border border-stone-800 bg-[#181715] p-6 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-[#f7f6f2]">
+                {lang === "ka" ? "ახალი შეტყობინება" : "New Report"}
+              </h2>
+              <button
+                onClick={() => setShowCreateModal(false)}
+                className="text-sm text-stone-400 hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+
             <form onSubmit={handleCreateIssue} className="space-y-4">
               <div>
+                <label className="mb-1 block text-xs font-medium text-stone-300">
+                  {lang === "ka" ? "სათაური" : "Title"}
+                </label>
                 <input
                   type="text"
                   required
@@ -1049,41 +1070,43 @@ export default function HomePage() {
                   onChange={(e) => {
                     const val = e.target.value;
                     setTitle(val);
-                    if (val.length > 5) {
-                      const smart = suggestCategoryAndPriority(val);
-                      setCategory(smart.category);
-                      setPriority(smart.priority);
+                    const suggestion = suggestCategoryAndPriority(val);
+                    if (suggestion) {
+                      if (suggestion.category) setCategory(suggestion.category);
+                      if (suggestion.priority) setPriority(suggestion.priority);
                     }
                   }}
-                  placeholder={lang === "ka" ? "სათაური" : "Title"}
-                  className="w-full rounded-xl border border-stone-800 bg-[#121110] px-4 py-2.5 text-sm text-[#f3f2ee]"
+                  className="w-full rounded-xl border border-stone-800 bg-[#121110] px-4 py-2.5 text-sm text-[#f3f2ee] focus:border-emerald-500 focus:outline-none"
                 />
                 {possibleDuplicates.length > 0 && (
                   <p className="mt-1 text-xs text-amber-300">
                     {lang === "ka"
-                      ? `მსგავსი რეპორტი უკვე არსებობს (${possibleDuplicates.length})`
-                      : `Similar report already exists (${possibleDuplicates.length})`}
+                      ? `შესაძლო დუბლიკატი: "${possibleDuplicates[0].title}"`
+                      : `Possible duplicate: "${possibleDuplicates[0].title}"`}
                   </p>
                 )}
               </div>
 
-              <textarea
-                required
-                rows={3}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder={lang === "ka" ? "აღწერა..." : "Description..."}
-                className="w-full rounded-xl border border-stone-800 bg-[#121110] px-4 py-2.5 text-sm text-[#f3f2ee]"
-              />
-
-              <button
-                type="button"
-                onClick={handleAttachGPS}
-                className="flex items-center gap-1.5 rounded-lg border border-stone-700 bg-[#1c1b19] px-3 py-1.5 text-xs font-medium text-emerald-400 hover:bg-stone-800"
-              >
-                <MapPin className="h-3.5 w-3.5" />
-                {lang === "ka" ? "ჩემი GPS ლოკაციის ჩასმა" : "Attach my GPS location"}
-              </button>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-stone-300">
+                  {lang === "ka" ? "აღწერა" : "Description"}
+                </label>
+                <textarea
+                  required
+                  rows={3}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="w-full rounded-xl border border-stone-800 bg-[#121110] px-4 py-2.5 text-sm text-[#f3f2ee] focus:border-emerald-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleAttachGPS}
+                  className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 hover:text-emerald-300"
+                >
+                  <MapPin className="h-3.5 w-3.5" />
+                  {lang === "ka" ? "GPS ლოკაციის დამატება" : "Attach GPS Location"}
+                </button>
+              </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <select
@@ -1097,6 +1120,7 @@ export default function HomePage() {
                     </option>
                   ))}
                 </select>
+
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
@@ -1108,6 +1132,7 @@ export default function HomePage() {
                     </option>
                   ))}
                 </select>
+
                 <select
                   value={priority}
                   onChange={(e) => setPriority(e.target.value)}
@@ -1119,40 +1144,48 @@ export default function HomePage() {
                 </select>
               </div>
 
-              <div className="flex items-center justify-between gap-3">
+              <div>
                 <input
                   type="file"
                   accept="image/*"
                   onChange={handleImageUpload}
                   className="text-xs text-stone-400"
                 />
-                <label className="flex items-center gap-2 text-xs text-stone-300">
-                  <input
-                    type="checkbox"
-                    checked={isAnonymous}
-                    onChange={(e) => setIsAnonymous(e.target.checked)}
+                {previewImage && (
+                  <img
+                    src={previewImage}
+                    alt="Preview"
+                    className="mt-2 h-24 w-auto rounded-lg border border-stone-800 object-cover"
                   />
-                  {lang === "ka" ? "ანონიმური" : "Anonymous"}
-                </label>
+                )}
               </div>
+
+              <label className="flex items-center gap-2 text-xs text-stone-300">
+                <input
+                  type="checkbox"
+                  checked={isAnonymous}
+                  onChange={(e) => setIsAnonymous(e.target.checked)}
+                />
+                {lang === "ka" ? "ანონიმურად გამოქვეყნება" : "Post anonymously"}
+              </label>
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="rounded-xl border border-stone-800 px-4 py-2 text-xs font-semibold text-stone-300"
+                  className="rounded-xl border border-stone-800 px-4 py-2 text-xs font-medium text-stone-400 hover:text-white"
                 >
                   {lang === "ka" ? "გაუქმება" : "Cancel"}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-xl bg-[#f3f2ee] px-5 py-2 text-xs font-semibold text-[#121110] disabled:opacity-50"
+                  className="rounded-xl bg-[#f3f2ee] px-5 py-2 text-xs font-semibold text-[#121110] hover:bg-white disabled:opacity-50"
                 >
                   {submitting
                     ? lang === "ka"
                       ? "იგზავნება..."
-                      : "Sending..."
+                      : "Submitting..."
                     : lang === "ka"
                     ? "გამოქვეყნება"
                     : "Publish"}
@@ -1163,7 +1196,7 @@ export default function HomePage() {
         </div>
       )}
 
-      <CookieBanner />
+      <CookieBanner lang={lang} />
     </div>
   );
 }
