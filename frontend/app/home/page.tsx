@@ -679,14 +679,12 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen w-full bg-[#070707] text-[#f3f2ee] selection:bg-emerald-500 selection:text-stone-950">
-      {/* თბილისის ღამის ხედი ფონად (გამჭვირვალე და დაბურული) */}
+      {/* თბილისის ღამის ხედი — მკვეთრი ფონი */}
       <div
-        className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-25 mix-blend-lighten"
+        className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-65"
         style={{ backgroundImage: "url('/tbilisi-night-bg.jpg')" }}
       />
-      <div className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-[#0a0a0a]/30 via-[#070707]/70 to-[#070707]" />
-      <div className="pointer-events-none fixed inset-0 z-0 backdrop-blur-[18px]" />
-      <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_top,_rgba(16,185,129,0.08),_transparent_50%)]" />
+      <div className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-black/25 via-black/45 to-[#070707]/85" />
 
       <div className="relative z-10 flex min-h-screen flex-col">
         <HomeHeader
@@ -709,8 +707,8 @@ export default function HomePage() {
         <div className="grid w-full grid-cols-1 gap-3 px-3 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:grid-cols-12 lg:gap-8 lg:px-10 lg:py-8">
           {/* Sidebar */}
           <aside className="space-y-2.5 lg:col-span-3 lg:space-y-6 xl:col-span-2">
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2 shadow-xl backdrop-blur-md sm:rounded-2xl sm:p-4">
-              <p className="mb-2 hidden px-2 text-xs font-semibold uppercase tracking-wider text-stone-400 lg:block">
+            <div className="rounded-xl border border-white/10 bg-black/45 p-2 shadow-xl backdrop-blur-md sm:rounded-2xl sm:p-4">
+              <p className="mb-2 hidden px-2 text-xs font-semibold uppercase tracking-wider text-stone-300 lg:block">
                 {lang === "ka" ? "მდგომარეობა" : "Status"}
               </p>
               <div className="flex gap-1.5 overflow-x-auto pb-0.5 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0">
@@ -735,26 +733,26 @@ export default function HomePage() {
                     onClick={() => setSelectedStatus(s.id)}
                     className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition lg:w-full lg:justify-between lg:rounded-xl lg:px-3 lg:py-2 lg:text-xs ${
                       selectedStatus === s.id
-                        ? "bg-white/15 text-white ring-1 ring-white/15"
-                        : "text-stone-300 hover:bg-white/5"
+                        ? "bg-white/20 text-white ring-1 ring-white/20"
+                        : "text-stone-200 hover:bg-white/10"
                     }`}
                   >
                     <span>{lang === "ka" ? s.ka : s.en}</span>
-                    <span className="text-stone-400">{s.count}</span>
+                    <span className="text-stone-300">{s.count}</span>
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2 shadow-xl backdrop-blur-md sm:rounded-2xl sm:p-4">
-              <p className="mb-2 hidden px-2 text-xs font-semibold uppercase tracking-wider text-stone-400 lg:block">
+            <div className="rounded-xl border border-white/10 bg-black/45 p-2 shadow-xl backdrop-blur-md sm:rounded-2xl sm:p-4">
+              <p className="mb-2 hidden px-2 text-xs font-semibold uppercase tracking-wider text-stone-300 lg:block">
                 {lang === "ka" ? "თბილისის რაიონები" : "Tbilisi Districts"}
               </p>
 
               <select
                 value={selectedDistrict}
                 onChange={(e) => handleDistrictChange(e.target.value)}
-                className="w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-xs font-medium text-emerald-400 focus:border-emerald-500 focus:outline-none lg:hidden"
+                className="w-full rounded-lg border border-white/15 bg-black/60 px-3 py-2 text-xs font-medium text-emerald-400 focus:border-emerald-500 focus:outline-none lg:hidden"
               >
                 {DISTRICTS.map((d) => (
                   <option
@@ -774,8 +772,8 @@ export default function HomePage() {
                     onClick={() => handleDistrictChange(d)}
                     className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
                       selectedDistrict === d
-                        ? "bg-white/15 text-emerald-400"
-                        : "text-stone-300 hover:bg-white/5"
+                        ? "bg-white/20 text-emerald-300"
+                        : "text-stone-200 hover:bg-white/10"
                     }`}
                   >
                     <span>{getDistrictName(d)}</span>
@@ -812,22 +810,22 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={handleExportCSV}
-                    className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-stone-200 backdrop-blur-md hover:bg-white/10 sm:px-4 sm:py-2"
+                    className="rounded-xl border border-white/15 bg-black/50 px-3 py-1.5 text-xs font-semibold text-stone-100 backdrop-blur-md hover:bg-white/10 sm:px-4 sm:py-2"
                   >
                     {lang === "ka" ? "ექსპორტი (CSV)" : "Export CSV"}
                   </button>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
-                  <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 backdrop-blur-md sm:rounded-2xl sm:p-6">
-                    <p className="text-[11px] font-medium text-stone-400 sm:text-xs">
+                  <div className="rounded-xl border border-white/10 bg-black/45 p-3.5 backdrop-blur-md sm:rounded-2xl sm:p-6">
+                    <p className="text-[11px] font-medium text-stone-300 sm:text-xs">
                       {lang === "ka" ? "სულ შეტყობინება" : "Total Reports"}
                     </p>
                     <p className="mt-1 text-2xl font-bold text-[#f7f6f2] sm:mt-2 sm:text-3xl">
                       {stats.total}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 backdrop-blur-md sm:rounded-2xl sm:p-6">
+                  <div className="rounded-xl border border-white/10 bg-black/45 p-3.5 backdrop-blur-md sm:rounded-2xl sm:p-6">
                     <p className="text-[11px] font-medium text-amber-300 sm:text-xs">
                       {lang === "ka" ? "ღია" : "Open"}
                     </p>
@@ -835,7 +833,7 @@ export default function HomePage() {
                       {stats.open}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 backdrop-blur-md sm:rounded-2xl sm:p-6">
+                  <div className="rounded-xl border border-white/10 bg-black/45 p-3.5 backdrop-blur-md sm:rounded-2xl sm:p-6">
                     <p className="text-[11px] font-medium text-sky-300 sm:text-xs">
                       {lang === "ka" ? "მიმდინარე" : "In Progress"}
                     </p>
@@ -843,7 +841,7 @@ export default function HomePage() {
                       {stats.inProgress}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 backdrop-blur-md sm:rounded-2xl sm:p-6">
+                  <div className="rounded-xl border border-white/10 bg-black/45 p-3.5 backdrop-blur-md sm:rounded-2xl sm:p-6">
                     <p className="text-[11px] font-medium text-emerald-400 sm:text-xs">
                       {lang === "ka" ? "მოგვარებული" : "Resolved"}
                     </p>
@@ -867,14 +865,14 @@ export default function HomePage() {
                         ? "ძიება სათაურით, უბნით ან აღწერით..."
                         : "Search by location, district, or description..."
                     }
-                    className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs text-[#f3f2ee] placeholder:text-stone-400 backdrop-blur-md transition focus:border-emerald-500/50 focus:outline-none sm:px-4 sm:py-2.5 sm:text-sm"
+                    className="w-full rounded-xl border border-white/15 bg-black/45 px-3.5 py-2 text-xs text-[#f3f2ee] placeholder:text-stone-300 backdrop-blur-md transition focus:border-emerald-500/60 focus:outline-none sm:px-4 sm:py-2.5 sm:text-sm"
                   />
                 </div>
 
                 {loading ? (
                   <IssueSkeleton />
                 ) : displayedIssues.length === 0 ? (
-                  <div className="rounded-xl border border-white/10 bg-white/[0.03] p-8 text-center text-xs text-stone-400 backdrop-blur-md sm:rounded-2xl sm:p-10 sm:text-sm">
+                  <div className="rounded-xl border border-white/10 bg-black/45 p-8 text-center text-xs text-stone-300 backdrop-blur-md sm:rounded-2xl sm:p-10 sm:text-sm">
                     {lang === "ka"
                       ? "რეპორტები არ მოიძებნა."
                       : "No reports found."}
@@ -887,16 +885,16 @@ export default function HomePage() {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.25 }}
-                        className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 shadow-lg backdrop-blur-md transition-all duration-300 hover:border-white/20 hover:bg-white/[0.05] sm:rounded-2xl sm:p-6"
+                        className="rounded-xl border border-white/10 bg-black/45 p-3.5 shadow-lg backdrop-blur-md transition-all duration-300 hover:border-white/25 hover:bg-black/55 sm:rounded-2xl sm:p-6"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
                           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                             {getStatusLabel(issue.status)}
                             {getPriorityLabel(issue.priority)}
-                            <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-stone-200 sm:px-2.5 sm:py-1 sm:text-xs">
+                            <span className="rounded-md border border-white/10 bg-white/10 px-2 py-0.5 text-[11px] text-stone-100 sm:px-2.5 sm:py-1 sm:text-xs">
                               {getDistrictName(issue.district)}
                             </span>
-                            <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-stone-300 sm:px-2.5 sm:py-1 sm:text-xs">
+                            <span className="rounded-md border border-white/10 bg-white/10 px-2 py-0.5 text-[11px] text-stone-200 sm:px-2.5 sm:py-1 sm:text-xs">
                               {getCategoryName(issue.category)}
                             </span>
                           </div>
@@ -904,13 +902,13 @@ export default function HomePage() {
                           <div className="flex items-center gap-1.5 sm:gap-2">
                             <button
                               onClick={() => handleUpvote(issue.id)}
-                              className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-stone-200 hover:border-emerald-500/40 hover:text-emerald-300 sm:px-3 sm:py-1.5 sm:text-xs"
+                              className="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-stone-100 hover:border-emerald-500/40 hover:text-emerald-300 sm:px-3 sm:py-1.5 sm:text-xs"
                             >
                               ▲ {issue.upvotes || 0}
                             </button>
                             <button
                               onClick={() => toggleSaveIssue(issue.id)}
-                              className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-stone-300 hover:border-white/25 sm:px-3 sm:py-1.5 sm:text-xs"
+                              className="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-stone-200 hover:border-white/30 sm:px-3 sm:py-1.5 sm:text-xs"
                             >
                               {savedIds.includes(issue.id)
                                 ? lang === "ka"
@@ -922,7 +920,7 @@ export default function HomePage() {
                             </button>
                             <button
                               onClick={() => handleShare(issue.id)}
-                              className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-stone-300 hover:border-white/25 sm:px-3 sm:py-1.5 sm:text-xs"
+                              className="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-stone-200 hover:border-white/30 sm:px-3 sm:py-1.5 sm:text-xs"
                             >
                               {copiedId === issue.id
                                 ? lang === "ka"
@@ -934,7 +932,7 @@ export default function HomePage() {
                             </button>
                             <Link
                               href={`/issues/${issue.id}`}
-                              className="rounded-lg border border-white/10 bg-white/5 p-1 text-stone-300 hover:text-white sm:p-1.5"
+                              className="rounded-lg border border-white/15 bg-white/10 p-1 text-stone-200 hover:text-white sm:p-1.5"
                             >
                               <ExternalLink className="h-3.5 w-3.5" />
                             </Link>
@@ -952,7 +950,7 @@ export default function HomePage() {
                         <h3 className="mt-2.5 text-sm font-bold text-[#f7f6f2] sm:mt-4 sm:text-lg">
                           {issue.title}
                         </h3>
-                        <p className="mt-1 line-clamp-2 whitespace-pre-line text-xs leading-relaxed text-stone-300 sm:mt-2 sm:line-clamp-none sm:text-sm">
+                        <p className="mt-1 line-clamp-2 whitespace-pre-line text-xs leading-relaxed text-stone-200 sm:mt-2 sm:line-clamp-none sm:text-sm">
                           {issue.description}
                         </p>
 
@@ -960,13 +958,13 @@ export default function HomePage() {
                           <img
                             src={issueImages[issue.id]}
                             alt={issue.title}
-                            className="mt-2.5 max-h-40 w-full rounded-lg border border-white/10 object-cover sm:mt-4 sm:max-h-64 sm:rounded-xl"
+                            className="mt-2.5 max-h-40 w-full rounded-lg border border-white/15 object-cover sm:mt-4 sm:max-h-64 sm:rounded-xl"
                           />
                         )}
 
                         {user.role === "ADMIN" && (
                           <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-white/10 pt-3 sm:mt-4 sm:gap-2 sm:pt-4">
-                            <span className="text-[11px] text-stone-400 sm:text-xs">
+                            <span className="text-[11px] text-stone-300 sm:text-xs">
                               {lang === "ka"
                                 ? "სტატუსის შეცვლა:"
                                 : "Change status:"}
@@ -977,8 +975,8 @@ export default function HomePage() {
                                 onClick={() => handleStatusChange(issue.id, st)}
                                 className={`rounded-md px-2 py-0.5 text-[11px] font-medium sm:px-2.5 sm:py-1 sm:text-xs ${
                                   issue.status === st
-                                    ? "bg-emerald-500/20 text-emerald-300"
-                                    : "bg-white/5 text-stone-300 hover:text-white"
+                                    ? "bg-emerald-500/25 text-emerald-300"
+                                    : "bg-white/10 text-stone-200 hover:text-white"
                                 }`}
                               >
                                 {st}
@@ -1003,11 +1001,11 @@ export default function HomePage() {
                                   ? "დაამატე კომენტარი..."
                                   : "Add a comment..."
                               }
-                              className="flex-1 rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs text-[#f3f2ee] placeholder:text-stone-500 focus:border-emerald-500 focus:outline-none sm:px-3 sm:py-2"
+                              className="flex-1 rounded-lg border border-white/15 bg-black/50 px-2.5 py-1.5 text-xs text-[#f3f2ee] placeholder:text-stone-400 focus:border-emerald-500 focus:outline-none sm:px-3 sm:py-2"
                             />
                             <button
                               onClick={() => handleAddComment(issue.id)}
-                              className="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-stone-100 hover:bg-white/20 sm:px-3.5 sm:py-2"
+                              className="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/25 sm:px-3.5 sm:py-2"
                             >
                               {lang === "ka" ? "გაგზავნა" : "Post"}
                             </button>
@@ -1022,7 +1020,7 @@ export default function HomePage() {
                                     [issue.id]: !prev[issue.id],
                                   }))
                                 }
-                                className="text-xs font-medium text-stone-300 hover:text-white"
+                                className="text-xs font-medium text-stone-200 hover:text-white"
                               >
                                 {expandedComments[issue.id]
                                   ? lang === "ka"
@@ -1038,12 +1036,12 @@ export default function HomePage() {
                                   {issue.comments.map((c) => (
                                     <div
                                       key={c.id}
-                                      className="rounded-lg border border-white/10 bg-black/40 p-2.5 text-xs sm:rounded-xl sm:p-3"
+                                      className="rounded-lg border border-white/10 bg-black/50 p-2.5 text-xs sm:rounded-xl sm:p-3"
                                     >
                                       <span className="font-semibold text-emerald-400">
                                         {c.author}
                                       </span>
-                                      <p className="mt-0.5 text-stone-300 sm:mt-1">
+                                      <p className="mt-0.5 text-stone-200 sm:mt-1">
                                         {c.text}
                                       </p>
                                     </div>
