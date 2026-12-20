@@ -151,6 +151,7 @@ export default function HomeHeader({
         </div>
       </div>
 
+      {/* ცენტრში განლაგებული ნავიგაციის ღილაკები */}
       <div className="border-t border-white/5 bg-black/25">
         <div className="relative mx-auto flex w-full max-w-[1600px] items-center justify-center overflow-x-auto px-3 py-2 sm:px-6 sm:py-2.5 lg:px-10">
           <nav className="flex items-center justify-center gap-1 sm:gap-1.5">

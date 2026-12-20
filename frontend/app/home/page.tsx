@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useAuth, useUser, useClerk } from "@clerk/nextjs";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { MapPin, Trash2, ExternalLink } from "lucide-react";
+import { MapPin, Trash2, ExternalLink, ThumbsUp } from "lucide-react";
 import HomeHeader from "../../components/HomeHeader";
 import CookieBanner from "../../components/CookieBanner";
 import TbilisiMap from "../../components/TbilisiMap";
@@ -902,9 +902,13 @@ export default function HomePage() {
                           <div className="flex items-center gap-1.5 sm:gap-2">
                             <button
                               onClick={() => handleUpvote(issue.id)}
-                              className="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-stone-100 hover:border-emerald-500/40 hover:text-emerald-300 sm:px-3 sm:py-1.5 sm:text-xs"
+                              title={
+                                lang === "ka" ? "მხარდაჭერა" : "Support / Upvote"
+                              }
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-stone-100 transition hover:border-emerald-500/50 hover:bg-emerald-500/15 hover:text-emerald-300 active:scale-95 sm:px-3 sm:py-1.5 sm:text-xs"
                             >
-                              ▲ {issue.upvotes || 0}
+                              <ThumbsUp className="h-3.5 w-3.5" />
+                              <span>{issue.upvotes || 0}</span>
                             </button>
                             <button
                               onClick={() => toggleSaveIssue(issue.id)}
