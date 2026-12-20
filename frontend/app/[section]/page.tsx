@@ -55,7 +55,7 @@ function DynamicSectionContent() {
       .finally(() => setLoading(false));
   }, []);
 
-  // თითოეული ღილაკის უნიკალური „სამყარო“ (ფერი, გრადიენტი, სათაური, აიქონი)
+  // თითოეული ღილაკის უნიკალური „სამყარო“
   const themes: Record<string, any> = {
     all: {
       bg: "bg-[#0a0a0a]",
@@ -66,8 +66,10 @@ function DynamicSectionContent() {
       label: "All Reports",
       titleKa: "ყველა შეტყობინება",
       titleEn: "All City Reports",
-      descKa: "ქალაქში დაფიქსირებული ყველა ინფრასტრუქტურული და ყოველდღიური საკითხი ერთ სივრცეში.",
-      descEn: "Browse every infrastructure and community report submitted across Tbilisi.",
+      descKa:
+        "ქალაქში დაფიქსირებული ყველა ინფრასტრუქტურული და ყოველდღიური საკითხი ერთ სივრცეში.",
+      descEn:
+        "Browse every infrastructure and community report submitted across Tbilisi.",
       icon: <Layers className="h-4 w-4" />,
     },
     active: {
@@ -79,8 +81,10 @@ function DynamicSectionContent() {
       label: "Active",
       titleKa: "აქტუალური და ღია პრობლემები",
       titleEn: "Active Issues Needing Attention",
-      descKa: "საკითხები, რომლებიც ამჟამად განხილვაშია ან მუშავდება და ჯერ არ მოგვარებულა.",
-      descEn: "Reports currently open or in progress that still need resolution.",
+      descKa:
+        "საკითხები, რომლებიც ამჟამად განხილვაშია ან მუშავდება და ჯერ არ მოგვარებულა.",
+      descEn:
+        "Reports currently open or in progress that still need resolution.",
       icon: <Activity className="h-4 w-4" />,
     },
     priority: {
@@ -92,7 +96,8 @@ function DynamicSectionContent() {
       label: "Priority",
       titleKa: "ყველაზე პრიორიტეტული საკითხები",
       titleEn: "Top Priority Reports",
-      descKa: "მოქალაქეთა ყველაზე მაღალი მხარდაჭერის (ხმების) მქონე პრობლემების რეიტინგი.",
+      descKa:
+        "მოქალაქეთა ყველაზე მაღალი მხარდაჭერის (ხმების) მქონე პრობლემების რეიტინგი.",
       descEn: "Issues ranked by citizen upvotes and urgency.",
       icon: <Flame className="h-4 w-4" />,
     },
@@ -105,7 +110,8 @@ function DynamicSectionContent() {
       label: "Saved",
       titleKa: "შენახული შეტყობინებები",
       titleEn: "Your Saved Reports",
-      descKa: "პრობლემები, რომლებიც შეინახე, რათა მარტივად ადევნო თვალი მათ სტატუსს.",
+      descKa:
+        "პრობლემები, რომლებიც შეინახე, რათა მარტივად ადევნო თვალი მათ სტატუსს.",
       descEn: "Bookmarked reports you are tracking closely.",
       icon: <Bookmark className="h-4 w-4" />,
     },
@@ -118,7 +124,8 @@ function DynamicSectionContent() {
       label: "My Reports",
       titleKa: "ჩემი დამატებული რეპორტები",
       titleEn: "Reports Submitted by You",
-      descKa: "ყველა ის საკითხი, რომელიც შენი ანგარიშიდან გააზიარე ქალაქის გასაუმჯობესებლად.",
+      descKa:
+        "ყველა ის საკითხი, რომელიც შენი ანგარიშიდან გააზიარე ქალაქის გასაუმჯობესებლად.",
       descEn: "Track the status of every report you personally created.",
       icon: <FileText className="h-4 w-4" />,
     },
@@ -131,8 +138,10 @@ function DynamicSectionContent() {
       label: "Live Map",
       titleKa: "თბილისის ინტერაქტიული რუკა",
       titleEn: "Explore Tbilisi Reports",
-      descKa: "იხილეთ ქალაქის უბნების მიხედვით გადანაწილებული შეტყობინებები რეალურ დროში.",
-      descEn: "Visualize active infrastructure and community reports across every district.",
+      descKa:
+        "იხილეთ ქალაქის უბნების მიხედვით გადანაწილებული შეტყობინებები რეალურ დროში.",
+      descEn:
+        "Visualize active infrastructure and community reports across every district.",
       icon: <Compass className="h-4 w-4" />,
     },
     "city-hub": {
@@ -144,7 +153,8 @@ function DynamicSectionContent() {
       label: "City Hub",
       titleKa: "ქალაქის ჰაბი და მოქალაქეები",
       titleEn: "Tbilisi City Hub",
-      descKa: "გაეცანით ქალაქის საერთო აქტივობას და ნახეთ თქვენი წვლილი თბილისის განვითარებაში.",
+      descKa:
+        "გაეცანით ქალაქის საერთო აქტივობას და ნახეთ თქვენი წვლილი თბილისის განვითარებაში.",
       descEn: "Connect with active citizens and see your impact on the city.",
       icon: <Sparkles className="h-4 w-4" />,
     },
@@ -157,7 +167,8 @@ function DynamicSectionContent() {
       label: "Analytics",
       titleKa: "ქალაქის სტატისტიკა",
       titleEn: "City Performance Overview",
-      descKa: "დეტალური გრაფიკები და ანალიტიკა პრობლემების მოგვარების ტემპის შესახებ.",
+      descKa:
+        "დეტალური გრაფიკები და ანალიტიკა პრობლემების მოგვარების ტემპის შესახებ.",
       descEn: "Detailed charts and analytics showing resolution progress.",
       icon: <BarChart3 className="h-4 w-4" />,
     },
@@ -170,8 +181,10 @@ function DynamicSectionContent() {
       label: "About",
       titleKa: "რატომ შევქმენით Tbilisi 360?",
       titleEn: "About Tbilisi 360",
-      descKa: "ჩვენი მისიაა ქალაქში არსებული პრობლემების გამჭვირვალე აღრიცხვა და მოგვარება.",
-      descEn: "Our mission is transparent tracking and faster resolution of city issues.",
+      descKa:
+        "ჩვენი მისიაა ქალაქში არსებული პრობლემების გამჭვირვალე აღრიცხვა და მოგვარება.",
+      descEn:
+        "Our mission is transparent tracking and faster resolution of city issues.",
       icon: <Shield className="h-4 w-4" />,
     },
   };
@@ -192,7 +205,6 @@ function DynamicSectionContent() {
     );
   }
 
-  // გაფილტრული სია სიების გვერდებისთვის
   const filteredIssues = issues
     .filter((i) => {
       if (section === "active") return i.status !== "RESOLVED";
@@ -204,9 +216,13 @@ function DynamicSectionContent() {
       section === "priority" ? (b.upvotes || 0) - (a.upvotes || 0) : 0
     );
 
-  const isListPage = ["all", "active", "priority", "saved", "my-reports"].includes(
-    section
-  );
+  const isListPage = [
+    "all",
+    "active",
+    "priority",
+    "saved",
+    "my-reports",
+  ].includes(section);
 
   return (
     <div className={`min-h-screen ${current.bg} text-[#f3f2ee]`}>
@@ -340,5 +356,19 @@ function DynamicSectionContent() {
         )}
       </main>
     </div>
+  );
+}
+
+export default function DynamicSectionPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#0a0a0a] text-sm text-stone-400">
+          იტვირთება...
+        </div>
+      }
+    >
+      <DynamicSectionContent />
+    </Suspense>
   );
 }
