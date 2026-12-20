@@ -1,8 +1,6 @@
 "use client";
 
-export const dynamic = "force-dynamic";
-
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
@@ -29,7 +27,7 @@ const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   "https://citizen-issue-tracker.onrender.com";
 
-export default function DynamicSectionPage() {
+function DynamicSectionContent() {
   const params = useParams();
   const section = String(params?.section || "").toLowerCase();
   const { user } = useUser();
