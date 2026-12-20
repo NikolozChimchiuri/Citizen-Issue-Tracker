@@ -38,7 +38,7 @@ export default function HomeHeader({
   markAllRead,
 }: HomeHeaderProps) {
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-white/10 bg-[#0a0a0a]/85 backdrop-blur-2xl">
+    <header className="sticky top-0 z-30 w-full border-b border-white/10 bg-black/35 backdrop-blur-2xl">
       <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-3.5 lg:px-10">
         <button
           type="button"
@@ -76,7 +76,7 @@ export default function HomeHeader({
             </button>
 
             {showNotifMenu && (
-              <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-white/10 bg-[#141311] p-4 shadow-2xl">
+              <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-white/10 bg-[#141311]/95 p-4 shadow-2xl backdrop-blur-xl">
                 <p className="mb-2 text-xs font-bold text-[#f7f6f2]">
                   {lang === "ka" ? "ბოლო აქტივობა" : "Recent Activity"}
                 </p>
@@ -91,7 +91,7 @@ export default function HomeHeader({
                     {notifications.map((n) => (
                       <div
                         key={n.id}
-                        className="rounded-xl border border-white/5 bg-[#0a0a0a] p-2.5 text-xs"
+                        className="rounded-xl border border-white/5 bg-black/40 p-2.5 text-xs"
                       >
                         <p className="text-stone-200">
                           {lang === "ka" ? n.textKa : n.textEn}
@@ -143,7 +143,7 @@ export default function HomeHeader({
 
             <button
               onClick={handleLogout}
-              className="whitespace-nowrap rounded-full border border-white/10 px-2.5 py-1 text-[11px] font-medium text-stone-400 transition hover:border-rose-500/30 hover:text-rose-300 sm:px-3 sm:text-xs"
+              className="whitespace-nowrap rounded-full border border-white/10 px-2.5 py-1 text-[11px] font-medium text-stone-300 transition hover:border-rose-500/30 hover:text-rose-300 sm:px-3 sm:text-xs"
             >
               {lang === "ka" ? "გამოსვლა" : "Log out"}
             </button>
@@ -151,7 +151,7 @@ export default function HomeHeader({
         </div>
       </div>
 
-      <div className="border-t border-white/5 bg-[#0e0d0c]/70">
+      <div className="border-t border-white/5 bg-black/25">
         <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3 overflow-x-auto px-3 py-2 sm:gap-4 sm:px-6 sm:py-2.5 lg:px-10">
           <nav className="flex items-center gap-1 sm:gap-1.5">
             {navItems
