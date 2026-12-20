@@ -7,6 +7,7 @@ import { useAuth, useUser, useClerk } from "@clerk/nextjs";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { MapPin, Trash2, ExternalLink } from "lucide-react";
+import HomeHeader from "../../components/HomeHeader";
 import CookieBanner from "../../components/CookieBanner";
 import TbilisiMap from "../../components/TbilisiMap";
 import CommunityHub from "../../components/CommunityHub";
@@ -114,6 +115,7 @@ export default function HomePage() {
 
   const [lang, setLang] = useState<Lang>("en");
   const [activeTab, setActiveTab] = useState<NavTab>("ALL");
+
   const tabPaths: Record<string, string> = {
     ALL: "/all",
     ACTIVE: "/active",
@@ -130,6 +132,7 @@ export default function HomePage() {
     setActiveTab(tab);
     router.push(tabPaths[tab] || "/all");
   };
+
   const [issues, setIssues] = useState<Issue[]>([]);
   const [savedIds, setSavedIds] = useState<number[]>([]);
   const [myIssueIds, setMyIssueIds] = useState<number[]>([]);
@@ -207,7 +210,7 @@ export default function HomePage() {
     }
   };
 
-  // ✅ Clerk-ის ავტორიზაციის შემოწმება (უსასრულო რედირექტის გარეშე)
+  // Clerk ავტორიზაციის შემოწმება
   useEffect(() => {
     setLang(getSavedLang());
 
@@ -420,7 +423,7 @@ export default function HomePage() {
 
   if (!isLoaded || !isSignedIn || !user) {
     return (
-      <div className="flex min-h-screen w-full items-center justify-center bg-[#121110] text-sm text-stone-400">
+      <div className="flex min-h-screen w-full items-center justify-center bg-[#0a0a0a] text-sm text-stone-400">
         {lang === "ka" ? "იტვირთება..." : "Loading..."}
       </div>
     );
@@ -676,144 +679,26 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="relative min-h-screen w-full bg-[#121110] text-[#f3f2ee] selection:bg-emerald-500 selection:text-stone-950">
-      <header className="sticky top-0 z-30 w-full border-b border-stone-800/80 bg-[#121110]/85 backdrop-blur-2xl">
-        <div className="flex w-full items-center justify-between gap-4 px-6 py-4 lg:px-10">
-          <button
-            type="button"
-            onClick={handleGoHome}
-            className="group flex items-center gap-3 text-left transition hover:opacity-90"
-          >
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 transition-transform group-hover:scale-125" />
-            <div className="flex items-baseline gap-2.5">
-              <span className="text-base font-bold tracking-tight text-[#f7f6f2] transition group-hover:text-emerald-300">
-                {lang === "ka" ? "თბილისი 360" : "Tbilisi 360"}
-              </span>
-              <span className="text-stone-700">|</span>
-              <span className="hidden text-xs font-medium text-stone-400 sm:inline">
-                {lang === "ka" ? "პორტალი" : "Portal"}
-              </span>
-            </div>
-          </button>
+    <div className="relative min-h-screen w-full bg-[#0a0a0a] text-[#f3f2ee] selection:bg-emerald-500 selection:text-stone-950">
+      {/* ფონზე მსუბუქი ატმოსფერული გრადიენტი */}
+      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(16,185,129,0.08),_transparent_55%)]" />
 
-          <nav className="hidden items-center gap-1 rounded-xl border border-stone-800 bg-[#181715] p-1 lg:flex">
-            {navItems
-              .filter((item) => !item.adminOnly || user.role === "ADMIN")
-              .map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => handleTabChange(item.id)}
-                  className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-                    activeTab === item.id
-                      ? "bg-[#262422] text-[#f7f6f2]"
-                      : "text-stone-400 hover:text-stone-200"
-                  }`}
-                >
-                  {lang === "ka" ? item.ka : item.en}
-                </button>
-              ))}
-          </nav>
-
-          <div className="flex items-center gap-2.5">
-            <Link
-              href="/about"
-              className="rounded-lg border border-stone-800 bg-[#181715] px-3 py-1.5 text-xs font-semibold text-stone-300 transition hover:border-stone-700 hover:text-white"
-            >
-              {lang === "ka" ? "ჩვენს შესახებ" : "About"}
-            </Link>
-
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowNotifMenu((prev) => !prev);
-                  markAllRead();
-                }}
-                className="relative rounded-lg border border-stone-800 bg-[#181715] px-3 py-1.5 text-xs font-semibold text-stone-300 transition hover:border-stone-700 hover:text-white"
-              >
-                {lang === "ka" ? "შეტყ." : "Alerts"}
-                {unreadCount > 0 && (
-                  <span className="ml-1.5 rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold text-stone-950">
-                    {unreadCount}
-                  </span>
-                )}
-              </button>
-
-              {showNotifMenu && (
-                <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-stone-800 bg-[#181715] p-4 shadow-2xl">
-                  <p className="mb-2 text-xs font-bold text-[#f7f6f2]">
-                    {lang === "ka" ? "ბოლო აქტივობა" : "Recent Activity"}
-                  </p>
-                  {notifications.length === 0 ? (
-                    <p className="text-xs text-stone-500">
-                      {lang === "ka"
-                        ? "შეტყობინებები არ არის"
-                        : "No notifications yet"}
-                    </p>
-                  ) : (
-                    <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
-                      {notifications.map((n) => (
-                        <div
-                          key={n.id}
-                          className="rounded-xl border border-stone-800/70 bg-[#121110] p-2.5 text-xs"
-                        >
-                          <p className="text-stone-200">
-                            {lang === "ka" ? n.textKa : n.textEn}
-                          </p>
-                          <p className="mt-1 text-[10px] text-stone-500">
-                            {n.time}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={toggleLanguage}
-              className="rounded-lg border border-stone-800 bg-[#181715] px-3 py-1.5 text-xs font-semibold text-stone-300"
-            >
-              <span
-                className={
-                  lang === "ka" ? "text-emerald-400" : "text-stone-500"
-                }
-              >
-                ქარ
-              </span>
-              <span className="mx-1.5 text-stone-700">/</span>
-              <span
-                className={
-                  lang === "en" ? "text-emerald-400" : "text-stone-500"
-                }
-              >
-                ENG
-              </span>
-            </button>
-
-            <button
-              onClick={() => setShowCreateModal(true)}
-              className="rounded-lg bg-[#f3f2ee] px-4 py-2 text-xs font-semibold text-[#121110] hover:bg-white"
-            >
-              {lang === "ka" ? "+ შეტყობინება" : "+ New Report"}
-            </button>
-
-            <div className="hidden items-center gap-3 border-l border-stone-800 pl-3 sm:flex">
-              <span className="text-xs font-medium text-stone-300">
-                {user.fullName}
-              </span>
-              <button
-                onClick={handleLogout}
-                className="rounded-lg border border-stone-800 px-3 py-1.5 text-xs font-medium text-stone-400 hover:border-rose-500/30 hover:text-rose-300"
-              >
-                {lang === "ka" ? "გამოსვლა" : "Log out"}
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
+      <HomeHeader
+        lang={lang}
+        toggleLanguage={toggleLanguage}
+        user={user}
+        navItems={navItems}
+        activeTab={activeTab}
+        handleTabChange={handleTabChange}
+        handleGoHome={handleGoHome}
+        handleLogout={handleLogout}
+        onNewReport={() => setShowCreateModal(true)}
+        notifications={notifications}
+        unreadCount={unreadCount}
+        showNotifMenu={showNotifMenu}
+        setShowNotifMenu={setShowNotifMenu}
+        markAllRead={markAllRead}
+      />
 
       <div className="relative z-10 grid w-full grid-cols-1 gap-8 px-6 py-8 lg:grid-cols-12 lg:px-10">
         <aside className="space-y-6 lg:col-span-3 xl:col-span-2">
