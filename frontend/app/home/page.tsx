@@ -117,12 +117,13 @@ export default function HomePage() {
   const tabPaths: Record<string, string> = {
     ALL: "/all",
     ACTIVE: "/active",
-    PRIORITY: "/priority",
+    RATING: "/priority",
     SAVED: "/saved",
     MY_REPORTS: "/my-reports",
     MAP: "/map",
-    CITY_HUB: "/city-hub",
-    STATISTICS: "/statistics",
+    COMMUNITY: "/city-hub",
+    STATS: "/statistics",
+    MANAGE: "/manage",
   };
 
   const handleTabChange = (tab: NavTab) => {
@@ -701,7 +702,7 @@ export default function HomePage() {
               .map((item) => (
                 <button
                   key={item.id}
-                  onClick={() => setActiveTab(item.id)}
+                  onClick={() => handleTabChange(item.id)}
                   className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
                     activeTab === item.id
                       ? "bg-[#262422] text-[#f7f6f2]"
@@ -714,6 +715,13 @@ export default function HomePage() {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <Link
+              href="/about"
+              className="rounded-lg border border-stone-800 bg-[#181715] px-3 py-1.5 text-xs font-semibold text-stone-300 transition hover:border-stone-700 hover:text-white"
+            >
+              {lang === "ka" ? "ჩვენს შესახებ" : "About"}
+            </Link>
+
             <div className="relative">
               <button
                 type="button"
