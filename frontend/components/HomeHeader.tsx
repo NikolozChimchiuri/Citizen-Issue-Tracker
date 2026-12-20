@@ -152,8 +152,8 @@ export default function HomeHeader({
       </div>
 
       <div className="border-t border-white/5 bg-black/25">
-        <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3 overflow-x-auto px-3 py-2 sm:gap-4 sm:px-6 sm:py-2.5 lg:px-10">
-          <nav className="flex items-center gap-1 sm:gap-1.5">
+        <div className="relative mx-auto flex w-full max-w-[1600px] items-center justify-center overflow-x-auto px-3 py-2 sm:px-6 sm:py-2.5 lg:px-10">
+          <nav className="flex items-center justify-center gap-1 sm:gap-1.5">
             {navItems
               .filter((item) => !item.adminOnly || user.role === "ADMIN")
               .map((item) => (
@@ -173,7 +173,7 @@ export default function HomeHeader({
 
           <Link
             href="/about"
-            className="whitespace-nowrap rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-500/20 sm:px-4 sm:py-1.5 sm:text-xs"
+            className="hidden whitespace-nowrap rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-500/20 sm:absolute sm:right-6 sm:inline-flex sm:px-4 sm:py-1.5 sm:text-xs lg:right-10"
           >
             {lang === "ka" ? "ჩვენს შესახებ" : "About"}
           </Link>
