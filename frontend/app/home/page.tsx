@@ -128,7 +128,7 @@ export default function HomePage() {
 
   const handleTabChange = (tab: NavTab) => {
     setActiveTab(tab);
-    window.history.pushState(null, "", tabPaths[tab] || "/all");
+    router.push(tabPaths[tab] || "/all");
   };
   const [issues, setIssues] = useState<Issue[]>([]);
   const [savedIds, setSavedIds] = useState<number[]>([]);
