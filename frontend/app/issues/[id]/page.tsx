@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -28,7 +28,7 @@ interface Issue {
   comments?: CommentItem[];
 }
 
-export default function IssueDetailsPage() {
+function IssueDetailsContent() {
   const params = useParams();
   const router = useRouter();
   const id = params?.id;
@@ -134,5 +134,19 @@ export default function IssueDetailsPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function IssueDetailsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#121110] text-sm text-stone-400">
+          იტვირთება...
+        </div>
+      }
+    >
+      <IssueDetailsContent />
+    </Suspense>
   );
 }
