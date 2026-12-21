@@ -22,6 +22,10 @@ const notoGeorgian = Noto_Sans_Georgian({
 export const metadata: Metadata = {
   title: "Tbilisi 360 | თბილისი 360",
   description: "Tbilisi urban environment, cleanup, and citizen issue tracking portal",
+  icons: {
+    icon: "/logo.jpg",
+    apple: "/logo.jpg",
+  },
 };
 
 export default function RootLayout({

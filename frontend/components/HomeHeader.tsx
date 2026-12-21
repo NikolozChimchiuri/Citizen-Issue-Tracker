@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Lang } from "../lib/i18n";
 import UserProfileMenu from "./UserProfileMenu";
+import BrandLogo from "./BrandLogo";
 
 interface HomeHeaderProps {
   lang: Lang;
@@ -43,18 +44,9 @@ export default function HomeHeader({
         <button
           type="button"
           onClick={handleGoHome}
-          className="group flex shrink-0 items-center gap-2 text-left transition hover:opacity-90 sm:gap-3"
+          className="group flex shrink-0 items-center text-left transition hover:opacity-90"
         >
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)] transition-transform group-hover:scale-125" />
-          <div className="flex items-baseline gap-2">
-            <span className="text-sm font-bold tracking-tight text-[#f7f6f2] transition group-hover:text-emerald-300 sm:text-base">
-              {lang === "ka" ? "თბილისი 360" : "Tbilisi 360"}
-            </span>
-            <span className="hidden text-stone-700 sm:inline">|</span>
-            <span className="hidden text-xs font-medium text-emerald-400/90 sm:inline">
-              {lang === "ka" ? "პორტალი" : "Portal"}
-            </span>
-          </div>
+          <BrandLogo size={36} showText={true} href="" />
         </button>
 
         <div className="flex items-center gap-1.5 sm:gap-3">
@@ -142,7 +134,6 @@ export default function HomeHeader({
         </div>
       </div>
 
-      {/* ცენტრში განლაგებული ნავიგაციის ღილაკები */}
       <div className="border-t border-white/5 bg-black/25">
         <div className="relative flex w-full items-center justify-center overflow-x-auto px-4 py-2 sm:px-6 sm:py-2.5 lg:px-10">
           <nav className="flex items-center justify-center gap-1 sm:gap-1.5">
