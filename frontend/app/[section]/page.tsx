@@ -26,6 +26,7 @@ import {
 import TbilisiMap from "../../components/TbilisiMap";
 import CommunityHub from "../../components/CommunityHub";
 import StatsCharts from "../../components/StatsCharts";
+import PartnerLinks from "../../components/PartnerLinks";
 import {
   getSavedLang,
   Lang,
@@ -594,6 +595,9 @@ function DynamicSectionContent() {
             })}
           </div>
         </section>
+
+        {/* პარტნიორები და ოფიციალური რესურსები */}
+        <PartnerLinks lang={lang} />
       </main>
     </div>
   );
