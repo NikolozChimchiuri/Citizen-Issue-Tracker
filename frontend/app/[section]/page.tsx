@@ -274,11 +274,11 @@ function DynamicSectionContent() {
 
   if (!current) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#070709] text-white">
-        <p className="text-lg font-semibold">404 — გვერდი ვერ მოიძებნა</p>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#121110] text-white">
+        <p className="text-base font-semibold">404 — გვერდი ვერ მოიძებნა</p>
         <Link
           href="/home"
-          className="rounded-full bg-white/10 px-5 py-2 text-sm hover:bg-white/20"
+          className="rounded-full bg-white/10 px-5 py-2 text-xs font-medium hover:bg-white/20"
         >
           მთავარზე დაბრუნება
         </Link>
@@ -300,27 +300,25 @@ function DynamicSectionContent() {
   const getCategoryName = (c: string) => CATEGORY_LABELS[c]?.[lang] || c;
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#070709] text-zinc-100 selection:bg-white/20">
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#121110] text-[#f3f2ee] selection:bg-white/20">
       {/* თბილისის ღამის ფონი */}
       <div
         className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-25"
         style={{ backgroundImage: "url('/tbilisi-night-bg.jpg')" }}
       />
       <div className={`pointer-events-none fixed inset-0 z-0 ${current.radial}`} />
-      <div className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-[#070709]/55 via-[#070709]/85 to-[#070709]" />
+      <div className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-[#121110]/55 via-[#121110]/85 to-[#121110]" />
 
-      {/* ჰედერი — w-full, ეკრანის ბოლომდე გაშლილი (როგორც home-ზე) */}
-      <header className="sticky top-0 z-50 border-b border-white/[0.07] bg-[#070709]/70 backdrop-blur-2xl">
-        <div className="flex h-14 w-full items-center justify-between gap-2 px-4 sm:h-16 sm:px-6 lg:px-10">
+      {/* ჰედერი — ზუსტად იგივე სიმაღლე (h-16), სიგანე (w-full) და ფონტის ზომები რაც /home-ს */}
+      <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#121110]/75 backdrop-blur-2xl">
+        <div className="flex h-16 w-full items-center justify-between gap-2 px-4 sm:px-6 lg:px-10">
           <Link href="/home" className="flex shrink-0 items-center gap-2.5">
             <span className={`h-2.5 w-2.5 rounded-full ${current.dot}`} />
-            <span className="text-sm font-bold tracking-tight text-white sm:text-base">
+            <span className="text-base font-bold tracking-tight text-white">
               Tbilisi 360
             </span>
-            <span className="hidden text-zinc-700 sm:inline">/</span>
-            <span
-              className={`hidden text-xs font-medium sm:inline sm:text-sm ${current.accent}`}
-            >
+            <span className="hidden text-zinc-600 sm:inline">|</span>
+            <span className={`hidden text-sm font-medium sm:inline ${current.accent}`}>
               {current.label}
             </span>
           </Link>
@@ -328,7 +326,7 @@ function DynamicSectionContent() {
           <div className="flex items-center gap-2">
             <Link
               href="/home"
-              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.08]"
+              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-4 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.1]"
             >
               <Home className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">
@@ -337,7 +335,7 @@ function DynamicSectionContent() {
             </Link>
             <Link
               href="/home"
-              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-zinc-400 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-4 py-1.5 text-xs font-semibold text-zinc-400 transition hover:border-white/20 hover:bg-white/[0.1] hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               {lang === "ka" ? "უკან" : "Back"}
@@ -345,10 +343,10 @@ function DynamicSectionContent() {
           </div>
         </div>
 
-        {/* ცენტრალური Pill ნავიგაცია — w-full */}
+        {/* ნავიგაციის ზოლი — ზუსტად იგივე w-full და text-xs */}
         <div className="border-t border-white/[0.05] bg-black/20">
           <div className="flex w-full items-center justify-center overflow-x-auto px-4 py-2 sm:px-6 lg:px-10">
-            <nav className="flex items-center gap-1 rounded-full border border-white/[0.06] bg-white/[0.03] p-1">
+            <nav className="flex items-center gap-1.5">
               {NAV_LINKS.map((item) => {
                 const Icon = item.icon;
                 const isActive = item.slug === section;
@@ -356,7 +354,7 @@ function DynamicSectionContent() {
                   <Link
                     key={item.slug}
                     href={`/${item.slug}`}
-                    className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-medium transition sm:px-3.5 sm:py-1.5 sm:text-xs ${
+                    className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                       isActive
                         ? current.pillActive
                         : "text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100"
@@ -372,21 +370,21 @@ function DynamicSectionContent() {
         </div>
       </header>
 
-      {/* მთავარი კონტენტი — w-full, ეკრანის ბოლომდე გაშლილი */}
-      <main className="relative z-10 w-full space-y-8 px-4 py-8 sm:space-y-10 sm:px-6 sm:py-10 lg:px-10">
-        {/* Hero სექცია */}
-        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-          <div className="space-y-3">
+      {/* მთავარი კონტენტი — w-full px-4 sm:px-6 lg:px-10 */}
+      <main className="relative z-10 w-full space-y-6 px-4 py-6 sm:px-6 lg:px-10">
+        {/* სათაურის ბლოკი — ზომიერი, თანმიმდევრული ფონტ-საიზებით */}
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="space-y-2">
             <div
               className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${current.badge}`}
             >
               {current.icon}
               {current.label}
             </div>
-            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
               {lang === "ka" ? current.titleKa : current.titleEn}
             </h1>
-            <p className="max-w-2xl text-sm text-zinc-400 sm:text-base">
+            <p className="max-w-2xl text-sm text-zinc-400">
               {lang === "ka" ? current.descKa : current.descEn}
             </p>
           </div>
@@ -396,7 +394,7 @@ function DynamicSectionContent() {
               <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                 {lang === "ka" ? "რაოდენობა" : "Total Shown"}
               </p>
-              <p className="mt-0.5 text-2xl font-bold text-white">
+              <p className="mt-0.5 text-xl font-bold text-white">
                 {filteredIssues.length}
                 <span className="ml-1.5 text-xs font-normal text-zinc-400">
                   {lang === "ka" ? "რეპორტი" : "reports"}
@@ -406,7 +404,7 @@ function DynamicSectionContent() {
           )}
         </div>
 
-        {/* Search & Filter Bar */}
+        {/* ძიება და ფილტრი */}
         {isListPage && (
           <div className="flex flex-col gap-2.5 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-2.5 backdrop-blur-xl sm:flex-row sm:items-center">
             <div className="relative flex-1">
@@ -432,11 +430,11 @@ function DynamicSectionContent() {
                   onChange={(e) => setSelectedDistrict(e.target.value)}
                   className="appearance-none rounded-xl bg-black/35 py-2.5 pl-8 pr-8 text-xs font-medium text-zinc-200 ring-1 ring-white/[0.06] transition hover:bg-white/[0.05] focus:outline-none focus:ring-white/25"
                 >
-                  <option value="ALL" className="bg-[#121216]">
+                  <option value="ALL" className="bg-[#121110]">
                     {lang === "ka" ? "ყველა უბანი" : "All Districts"}
                   </option>
                   {districts.map((d) => (
-                    <option key={d} value={d} className="bg-[#121216]">
+                    <option key={d} value={d} className="bg-[#121110]">
                       {getDistrictName(d)}
                     </option>
                   ))}
@@ -450,10 +448,10 @@ function DynamicSectionContent() {
                 }
                 className="appearance-none rounded-xl bg-black/35 px-4 py-2.5 text-xs font-medium text-zinc-200 ring-1 ring-white/[0.06] transition hover:bg-white/[0.05] focus:outline-none focus:ring-white/25"
               >
-                <option value="NEWEST" className="bg-[#121216]">
+                <option value="NEWEST" className="bg-[#121110]">
                   {lang === "ka" ? "უახლესი" : "Newest"}
                 </option>
-                <option value="UPVOTES" className="bg-[#121216]">
+                <option value="UPVOTES" className="bg-[#121110]">
                   {lang === "ka" ? "ხმებით" : "Most Upvoted"}
                 </option>
               </select>
@@ -467,13 +465,13 @@ function DynamicSectionContent() {
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="h-48 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.02]"
+                className="h-44 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.02]"
               />
             ))}
           </div>
         ) : isListPage ? (
           filteredIssues.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-white/10 bg-white/[0.02] p-14 text-center text-sm text-zinc-400 backdrop-blur-xl">
+            <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] p-12 text-center text-sm text-zinc-400 backdrop-blur-xl">
               {lang === "ka"
                 ? "ამ კატეგორიაში შეტყობინებები ჯერ არ არის."
                 : "No reports found matching your filters."}
@@ -484,23 +482,23 @@ function DynamicSectionContent() {
                 <Link
                   key={issue.id}
                   href={`/issues/${issue.id}`}
-                  className={`group flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:bg-white/[0.06] hover:shadow-[0_12px_40px_rgba(0,0,0,0.45)] ${current.hoverBorder}`}
+                  className={`group flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/[0.06] hover:shadow-[0_12px_40px_rgba(0,0,0,0.45)] ${current.hoverBorder}`}
                 >
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="inline-flex items-center gap-1.5 font-medium text-zinc-400">
                         <MapPin className={`h-3.5 w-3.5 ${current.accent}`} />
                         {getDistrictName(issue.district)}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${current.badge}`}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${current.badge}`}
                       >
-                        <Clock className="h-2.5 w-2.5" />
+                        <Clock className="h-3 w-3" />
                         {issue.status}
                       </span>
                     </div>
 
-                    <h2 className="flex items-start justify-between gap-2 text-base font-semibold leading-snug text-white transition group-hover:text-zinc-100 sm:text-lg">
+                    <h2 className="flex items-start justify-between gap-2 text-base font-semibold leading-snug text-white transition group-hover:text-zinc-100">
                       <span className="line-clamp-2">{issue.title}</span>
                       <ArrowUpRight className="h-4 w-4 shrink-0 text-zinc-600 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
                     </h2>
@@ -510,7 +508,7 @@ function DynamicSectionContent() {
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-white/[0.06] pt-4 text-xs">
+                  <div className="flex items-center justify-between border-t border-white/[0.06] pt-3.5 text-xs">
                     <span className="rounded-lg bg-white/[0.05] px-2.5 py-1 font-medium text-zinc-300">
                       {getCategoryName(issue.category)}
                     </span>
@@ -524,7 +522,7 @@ function DynamicSectionContent() {
             </div>
           )
         ) : (
-          <div className="rounded-3xl border border-white/[0.08] bg-white/[0.03] p-4 backdrop-blur-xl sm:p-6">
+          <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 backdrop-blur-xl sm:p-6">
             {section === "map" && (
               <TbilisiMap
                 lang={lang}
@@ -547,7 +545,7 @@ function DynamicSectionContent() {
             )}
 
             {section === "about" && (
-              <p className="max-w-3xl text-base leading-relaxed text-zinc-300 sm:text-lg">
+              <p className="max-w-3xl text-sm leading-relaxed text-zinc-300 sm:text-base">
                 Tbilisi 360 არის მოქალაქეების მიერ შექმნილი პლატფორმა, რომლის
                 მთავარი მიზანია თბილისში არსებული ინფრასტრუქტურული და
                 ყოველდღიური პრობლემების სწრაფი დაფიქსირება, ვიზუალიზაცია და
@@ -558,9 +556,9 @@ function DynamicSectionContent() {
         )}
 
         {/* ქვედა „აღმოაჩინე სხვა სექციები“ */}
-        <section className="space-y-4 border-t border-white/[0.07] pt-8">
+        <section className="space-y-4 border-t border-white/[0.08] pt-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-white sm:text-base">
+            <h2 className="text-sm font-semibold text-white">
               {lang === "ka"
                 ? "აღმოაჩინე სხვა სექციები"
                 : "Explore More Sections"}
@@ -604,7 +602,7 @@ export default function DynamicSectionPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#070709] text-sm text-zinc-400">
+        <div className="flex min-h-screen items-center justify-center bg-[#121110] text-sm text-zinc-400">
           იტვირთება...
         </div>
       }
