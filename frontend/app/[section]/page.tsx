@@ -21,11 +21,17 @@ import {
   Home,
   ArrowUpRight,
   SlidersHorizontal,
+  Clock,
 } from "lucide-react";
 import TbilisiMap from "../../components/TbilisiMap";
 import CommunityHub from "../../components/CommunityHub";
 import StatsCharts from "../../components/StatsCharts";
-import { getSavedLang, Lang, DISTRICT_LABELS, CATEGORY_LABELS } from "../../lib/i18n";
+import {
+  getSavedLang,
+  Lang,
+  DISTRICT_LABELS,
+  CATEGORY_LABELS,
+} from "../../lib/i18n";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -54,7 +60,6 @@ function DynamicSectionContent() {
   const [myIds, setMyIds] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // ახალი ფილტრები თითოეულ გვერდზე
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDistrict, setSelectedDistrict] = useState("ALL");
   const [sortBy, setSortBy] = useState<"NEWEST" | "UPVOTES">("NEWEST");
@@ -78,12 +83,13 @@ function DynamicSectionContent() {
 
   const themes: Record<string, any> = {
     all: {
-      bg: "bg-[#0a0a0a]",
-      glow: "from-stone-500/10",
-      border: "border-stone-700/60",
-      dot: "bg-stone-200 shadow-[0_0_12px_rgba(255,255,255,0.6)]",
-      accent: "text-stone-200",
-      badgeBg: "bg-stone-500/15",
+      radial:
+        "bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.08),transparent_55%)]",
+      dot: "bg-zinc-200 shadow-[0_0_12px_rgba(255,255,255,0.7)]",
+      accent: "text-zinc-200",
+      pillActive: "bg-white/15 text-white ring-1 ring-white/25",
+      badge: "border-white/15 bg-white/10 text-zinc-200",
+      hoverBorder: "hover:border-white/30",
       label: "All Reports",
       titleKa: "ყველა შეტყობინება",
       titleEn: "All City Reports",
@@ -91,76 +97,85 @@ function DynamicSectionContent() {
         "ქალაქში დაფიქსირებული ყველა ინფრასტრუქტურული და ყოველდღიური საკითხი ერთ სივრცეში.",
       descEn:
         "Browse every infrastructure and community report submitted across Tbilisi.",
-      icon: <Layers className="h-4 w-4" />,
+      icon: <Layers className="h-3.5 w-3.5" />,
     },
     active: {
-      bg: "bg-[#0d0a06]",
-      glow: "from-amber-500/15",
-      border: "border-amber-500/25",
-      dot: "bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.8)]",
+      radial:
+        "bg-[radial-gradient(ellipse_at_top,rgba(245,158,11,0.14),transparent_55%)]",
+      dot: "bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.9)]",
       accent: "text-amber-300",
-      badgeBg: "bg-amber-500/15",
+      pillActive:
+        "bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/35 shadow-[0_0_20px_rgba(245,158,11,0.12)]",
+      badge: "border-amber-400/25 bg-amber-400/10 text-amber-300",
+      hoverBorder: "hover:border-amber-400/35",
       label: "Active",
       titleKa: "აქტუალური და ღია პრობლემები",
-      titleEn: "Active Issues Needing Attention",
+      titleEn: "Active Issues",
       descKa:
         "საკითხები, რომლებიც ამჟამად განხილვაშია ან მუშავდება და ჯერ არ მოგვარებულა.",
       descEn:
-        "Reports currently open or in progress that still need resolution.",
-      icon: <Activity className="h-4 w-4" />,
+        "Real-time reports currently open or in progress across Tbilisi that still need resolution.",
+      icon: <Activity className="h-3.5 w-3.5" />,
     },
     priority: {
-      bg: "bg-[#120709]",
-      glow: "from-rose-500/15",
-      border: "border-rose-500/25",
-      dot: "bg-rose-400 shadow-[0_0_12px_rgba(251,113,133,0.8)]",
+      radial:
+        "bg-[radial-gradient(ellipse_at_top,rgba(244,63,94,0.14),transparent_55%)]",
+      dot: "bg-rose-400 shadow-[0_0_12px_rgba(251,113,133,0.9)]",
       accent: "text-rose-300",
-      badgeBg: "bg-rose-500/15",
+      pillActive:
+        "bg-rose-500/15 text-rose-300 ring-1 ring-rose-400/35 shadow-[0_0_20px_rgba(244,63,94,0.12)]",
+      badge: "border-rose-400/25 bg-rose-500/10 text-rose-300",
+      hoverBorder: "hover:border-rose-400/35",
       label: "Priority",
       titleKa: "ყველაზე პრიორიტეტული საკითხები",
       titleEn: "Top Priority Reports",
       descKa:
         "მოქალაქეთა ყველაზე მაღალი მხარდაჭერის (ხმების) მქონე პრობლემების რეიტინგი.",
       descEn: "Issues ranked by citizen upvotes and urgency.",
-      icon: <Flame className="h-4 w-4" />,
+      icon: <Flame className="h-3.5 w-3.5" />,
     },
     saved: {
-      bg: "bg-[#0d090f]",
-      glow: "from-fuchsia-500/15",
-      border: "border-fuchsia-500/25",
-      dot: "bg-fuchsia-400 shadow-[0_0_12px_rgba(232,121,249,0.8)]",
+      radial:
+        "bg-[radial-gradient(ellipse_at_top,rgba(217,70,239,0.14),transparent_55%)]",
+      dot: "bg-fuchsia-400 shadow-[0_0_12px_rgba(232,121,249,0.9)]",
       accent: "text-fuchsia-300",
-      badgeBg: "bg-fuchsia-500/15",
+      pillActive:
+        "bg-fuchsia-500/15 text-fuchsia-300 ring-1 ring-fuchsia-400/35",
+      badge: "border-fuchsia-400/25 bg-fuchsia-500/10 text-fuchsia-300",
+      hoverBorder: "hover:border-fuchsia-400/35",
       label: "Saved",
       titleKa: "შენახული შეტყობინებები",
       titleEn: "Your Saved Reports",
       descKa:
         "პრობლემები, რომლებიც შეინახე, რათა მარტივად ადევნო თვალი მათ სტატუსს.",
       descEn: "Bookmarked reports you are tracking closely.",
-      icon: <Bookmark className="h-4 w-4" />,
+      icon: <Bookmark className="h-3.5 w-3.5" />,
     },
     "my-reports": {
-      bg: "bg-[#070d0e]",
-      glow: "from-cyan-500/15",
-      border: "border-cyan-500/25",
-      dot: "bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.8)]",
+      radial:
+        "bg-[radial-gradient(ellipse_at_top,rgba(6,182,212,0.14),transparent_55%)]",
+      dot: "bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.9)]",
       accent: "text-cyan-300",
-      badgeBg: "bg-cyan-500/15",
+      pillActive: "bg-cyan-500/15 text-cyan-300 ring-1 ring-cyan-400/35",
+      badge: "border-cyan-400/25 bg-cyan-500/10 text-cyan-300",
+      hoverBorder: "hover:border-cyan-400/35",
       label: "My Reports",
       titleKa: "ჩემი დამატებული რეპორტები",
-      titleEn: "Reports Submitted by You",
+      titleEn: "My Reports",
       descKa:
         "ყველა ის საკითხი, რომელიც შენი ანგარიშიდან გააზიარე ქალაქის გასაუმჯობესებლად.",
       descEn: "Track the status of every report you personally created.",
-      icon: <FileText className="h-4 w-4" />,
+      icon: <FileText className="h-3.5 w-3.5" />,
     },
     map: {
-      bg: "bg-[#060f0b]",
-      glow: "from-emerald-500/15",
-      border: "border-emerald-500/25",
-      dot: "bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]",
+      radial:
+        "bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.14),transparent_55%)]",
+      dot: "bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.9)]",
       accent: "text-emerald-300",
-      badgeBg: "bg-emerald-500/15",
+      pillActive:
+        "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/35",
+      badge: "border-emerald-400/25 bg-emerald-500/10 text-emerald-300",
+      hoverBorder: "hover:border-emerald-400/35",
       label: "Live Map",
       titleKa: "თბილისის ინტერაქტიული რუკა",
       titleEn: "Explore Tbilisi Reports",
@@ -168,45 +183,49 @@ function DynamicSectionContent() {
         "იხილეთ ქალაქის უბნების მიხედვით გადანაწილებული შეტყობინებები რეალურ დროში.",
       descEn:
         "Visualize active infrastructure and community reports across every district.",
-      icon: <Compass className="h-4 w-4" />,
+      icon: <Compass className="h-3.5 w-3.5" />,
     },
     "city-hub": {
-      bg: "bg-[#0a0814]",
-      glow: "from-violet-500/15",
-      border: "border-violet-500/25",
-      dot: "bg-violet-400 shadow-[0_0_12px_rgba(167,139,250,0.8)]",
+      radial:
+        "bg-[radial-gradient(ellipse_at_top,rgba(139,92,246,0.14),transparent_55%)]",
+      dot: "bg-violet-400 shadow-[0_0_12px_rgba(167,139,250,0.9)]",
       accent: "text-violet-300",
-      badgeBg: "bg-violet-500/15",
+      pillActive: "bg-violet-500/15 text-violet-300 ring-1 ring-violet-400/35",
+      badge: "border-violet-400/25 bg-violet-500/10 text-violet-300",
+      hoverBorder: "hover:border-violet-400/35",
       label: "City Hub",
       titleKa: "ქალაქის ჰაბი და მოქალაქეები",
       titleEn: "Tbilisi City Hub",
       descKa:
         "გაეცანით ქალაქის საერთო აქტივობას და ნახეთ თქვენი წვლილი თბილისის განვითარებაში.",
       descEn: "Connect with active citizens and see your impact on the city.",
-      icon: <Sparkles className="h-4 w-4" />,
+      icon: <Sparkles className="h-3.5 w-3.5" />,
     },
     statistics: {
-      bg: "bg-[#070b12]",
-      glow: "from-sky-500/15",
-      border: "border-sky-500/25",
-      dot: "bg-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.8)]",
+      radial:
+        "bg-[radial-gradient(ellipse_at_top,rgba(14,165,233,0.14),transparent_55%)]",
+      dot: "bg-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.9)]",
       accent: "text-sky-300",
-      badgeBg: "bg-sky-500/15",
+      pillActive: "bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/35",
+      badge: "border-sky-400/25 bg-sky-500/10 text-sky-300",
+      hoverBorder: "hover:border-sky-400/35",
       label: "Analytics",
       titleKa: "ქალაქის სტატისტიკა",
       titleEn: "City Performance Overview",
       descKa:
         "დეტალური გრაფიკები და ანალიტიკა პრობლემების მოგვარების ტემპის შესახებ.",
       descEn: "Detailed charts and analytics showing resolution progress.",
-      icon: <BarChart3 className="h-4 w-4" />,
+      icon: <BarChart3 className="h-3.5 w-3.5" />,
     },
     about: {
-      bg: "bg-[#0a0a0a]",
-      glow: "from-emerald-500/10",
-      border: "border-white/10",
-      dot: "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.7)]",
+      radial:
+        "bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.12),transparent_55%)]",
+      dot: "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.8)]",
       accent: "text-emerald-400",
-      badgeBg: "bg-emerald-500/15",
+      pillActive:
+        "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/35",
+      badge: "border-emerald-400/25 bg-emerald-500/10 text-emerald-300",
+      hoverBorder: "hover:border-emerald-400/35",
       label: "About",
       titleKa: "რატომ შევქმენით Tbilisi 360?",
       titleEn: "About Tbilisi 360",
@@ -214,15 +233,14 @@ function DynamicSectionContent() {
         "ჩვენი მისიაა ქალაქში არსებული პრობლემების გამჭვირვალე აღრიცხვა და მოგვარება.",
       descEn:
         "Our mission is transparent tracking and faster resolution of city issues.",
-      icon: <Shield className="h-4 w-4" />,
+      icon: <Shield className="h-3.5 w-3.5" />,
     },
   };
 
   const current = themes[section];
 
   const districts = useMemo(() => {
-    const unique = Array.from(new Set(issues.map((i) => i.district).filter(Boolean)));
-    return unique;
+    return Array.from(new Set(issues.map((i) => i.district).filter(Boolean)));
   }, [issues]);
 
   const filteredIssues = useMemo(() => {
@@ -256,7 +274,7 @@ function DynamicSectionContent() {
 
   if (!current) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#0a0a0a] text-white">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#070709] text-white">
         <p className="text-lg font-semibold">404 — გვერდი ვერ მოიძებნა</p>
         <Link
           href="/home"
@@ -282,26 +300,35 @@ function DynamicSectionContent() {
   const getCategoryName = (c: string) => CATEGORY_LABELS[c]?.[lang] || c;
 
   return (
-    <div className={`min-h-screen ${current.bg} text-[#f3f2ee]`}>
-      {/* გაფართოებული, ორრიგიანი ჰედერი ყველა გვერდზე გადასასვლელი ღილაკებით */}
-      <header
-        className={`sticky top-0 z-50 border-b ${current.border} ${current.bg}/85 backdrop-blur-xl`}
-      >
+    <div className="relative min-h-screen overflow-x-hidden bg-[#070709] text-zinc-100 selection:bg-white/20">
+      {/* თბილისის ღამის ფონი + რადიალური ნათება */}
+      <div
+        className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-25"
+        style={{ backgroundImage: "url('/tbilisi-night-bg.jpg')" }}
+      />
+      <div className={`pointer-events-none fixed inset-0 z-0 ${current.radial}`} />
+      <div className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-[#070709]/55 via-[#070709]/85 to-[#070709]" />
+
+      {/* თანამედროვე Glassmorphism ჰედერი */}
+      <header className="sticky top-0 z-50 border-b border-white/[0.07] bg-[#070709]/70 backdrop-blur-2xl">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 sm:h-16 sm:px-6">
-          <Link href="/home" className="flex shrink-0 items-center gap-2">
+          <Link href="/home" className="flex shrink-0 items-center gap-2.5">
             <span className={`h-2.5 w-2.5 rounded-full ${current.dot}`} />
-            <span className="text-sm font-bold text-white sm:text-lg">
+            <span className="text-sm font-bold tracking-tight text-white sm:text-base">
               Tbilisi 360
             </span>
-            <span className={`hidden text-xs sm:inline sm:text-sm ${current.accent}`}>
-              | {current.label}
+            <span className="hidden text-zinc-700 sm:inline">/</span>
+            <span
+              className={`hidden text-xs font-medium sm:inline sm:text-sm ${current.accent}`}
+            >
+              {current.label}
             </span>
           </Link>
 
           <div className="flex items-center gap-2">
             <Link
               href="/home"
-              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-white/15 sm:px-4 sm:py-2 sm:text-xs"
+              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.08]"
             >
               <Home className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">
@@ -310,7 +337,7 @@ function DynamicSectionContent() {
             </Link>
             <Link
               href="/home"
-              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-stone-300 transition hover:bg-white/15 hover:text-white sm:px-4 sm:py-2 sm:text-xs"
+              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-zinc-400 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               {lang === "ka" ? "უკან" : "Back"}
@@ -318,65 +345,71 @@ function DynamicSectionContent() {
           </div>
         </div>
 
-        {/* ქვედა სრული ნავიგაციის ზოლი — ნებისმიერ გვერდზე გადასვლა 1 კლიკით */}
-        <div className="border-t border-white/5 bg-black/20">
-          <nav className="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 py-2 sm:px-6">
-            {NAV_LINKS.map((item) => {
-              const Icon = item.icon;
-              const isActive = item.slug === section;
-              return (
-                <Link
-                  key={item.slug}
-                  href={`/${item.slug}`}
-                  className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold transition sm:px-3.5 sm:py-1.5 sm:text-xs ${
-                    isActive
-                      ? `${current.badgeBg} ${current.accent} ring-1 ring-white/15`
-                      : "text-stone-400 hover:bg-white/5 hover:text-stone-100"
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {lang === "ka" ? item.ka : item.en}
-                </Link>
-              );
-            })}
-          </nav>
+        {/* ცენტრალური მცურავი Pill ნავიგაცია */}
+        <div className="border-t border-white/[0.05] bg-black/20">
+          <div className="mx-auto flex max-w-7xl items-center justify-center overflow-x-auto px-4 py-2 sm:px-6">
+            <nav className="flex items-center gap-1 rounded-full border border-white/[0.06] bg-white/[0.03] p-1">
+              {NAV_LINKS.map((item) => {
+                const Icon = item.icon;
+                const isActive = item.slug === section;
+                return (
+                  <Link
+                    key={item.slug}
+                    href={`/${item.slug}`}
+                    className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-medium transition sm:px-3.5 sm:py-1.5 sm:text-xs ${
+                      isActive
+                        ? current.pillActive
+                        : "text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    {lang === "ka" ? item.ka : item.en}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-10">
-        {/* გვერდის Hero ბანერი */}
-        <div
-          className={`space-y-3 rounded-2xl border ${current.border} bg-gradient-to-br ${current.glow} via-transparent to-transparent p-5 sm:rounded-3xl sm:p-8`}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      <main className="relative z-10 mx-auto max-w-7xl space-y-8 px-4 py-8 sm:space-y-10 sm:px-6 sm:py-12">
+        {/* სუფთა, უჩარჩოო Hero სექცია + Live Counter ბარათი */}
+        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div className="space-y-3">
             <div
-              className={`inline-flex items-center gap-2 rounded-full border ${current.border} bg-white/5 px-3 py-1 text-xs font-medium ${current.accent}`}
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${current.badge}`}
             >
               {current.icon}
               {current.label}
             </div>
-            {isListPage && (
-              <span className="text-xs font-medium text-stone-400">
-                {filteredIssues.length}{" "}
-                {lang === "ka" ? "შეტყობინება" : "reports"}
-              </span>
-            )}
+            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+              {lang === "ka" ? current.titleKa : current.titleEn}
+            </h1>
+            <p className="max-w-2xl text-sm text-zinc-400 sm:text-base">
+              {lang === "ka" ? current.descKa : current.descEn}
+            </p>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-4xl">
-            {lang === "ka" ? current.titleKa : current.titleEn}
-          </h1>
-          <p className="max-w-2xl text-xs text-stone-400 sm:text-sm">
-            {lang === "ka" ? current.descKa : current.descEn}
-          </p>
+
+          {isListPage && (
+            <div className="self-start rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-3 backdrop-blur-xl sm:self-end">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                {lang === "ka" ? "რაოდენობა" : "Total Shown"}
+              </p>
+              <p className="mt-0.5 text-2xl font-bold text-white">
+                {filteredIssues.length}
+                <span className="ml-1.5 text-xs font-normal text-zinc-400">
+                  {lang === "ka" ? "რეპორტი" : "reports"}
+                </span>
+              </p>
+            </div>
+          )}
         </div>
 
-        {/* სწრაფი ფილტრებისა და ძიების ზოლი სიის გვერდებზე */}
+        {/* Sleek Search & Filter Bar */}
         {isListPage && (
-          <div
-            className={`flex flex-col gap-2.5 rounded-2xl border ${current.border} bg-white/[0.02] p-3 sm:flex-row sm:items-center sm:p-4`}
-          >
+          <div className="flex flex-col gap-2.5 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-2.5 backdrop-blur-xl sm:flex-row sm:items-center">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
               <input
                 type="text"
                 value={searchQuery}
@@ -386,23 +419,23 @@ function DynamicSectionContent() {
                     ? "ძიება სათაურით, აღწერით ან უბნით..."
                     : "Search by title, description, or district..."
                 }
-                className="w-full rounded-xl border border-white/10 bg-black/40 py-2 pl-9 pr-3 text-xs text-white placeholder:text-stone-500 focus:border-white/30 focus:outline-none sm:text-sm"
+                className="w-full rounded-xl bg-black/35 py-2.5 pl-10 pr-4 text-sm text-zinc-100 placeholder:text-zinc-500 ring-1 ring-white/[0.06] transition focus:bg-black/55 focus:outline-none focus:ring-white/25"
               />
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-black/40 px-2.5 py-1.5">
-                <SlidersHorizontal className="h-3.5 w-3.5 text-stone-400" />
+              <div className="relative flex items-center">
+                <SlidersHorizontal className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-zinc-400" />
                 <select
                   value={selectedDistrict}
                   onChange={(e) => setSelectedDistrict(e.target.value)}
-                  className="bg-transparent text-xs text-stone-200 focus:outline-none"
+                  className="appearance-none rounded-xl bg-black/35 py-2.5 pl-8 pr-8 text-xs font-medium text-zinc-200 ring-1 ring-white/[0.06] transition hover:bg-white/[0.05] focus:outline-none focus:ring-white/25"
                 >
-                  <option value="ALL" className="bg-[#121110]">
+                  <option value="ALL" className="bg-[#121216]">
                     {lang === "ka" ? "ყველა უბანი" : "All Districts"}
                   </option>
                   {districts.map((d) => (
-                    <option key={d} value={d} className="bg-[#121110]">
+                    <option key={d} value={d} className="bg-[#121216]">
                       {getDistrictName(d)}
                     </option>
                   ))}
@@ -414,12 +447,12 @@ function DynamicSectionContent() {
                 onChange={(e) =>
                   setSortBy(e.target.value as "NEWEST" | "UPVOTES")
                 }
-                className="rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-stone-200 focus:outline-none"
+                className="appearance-none rounded-xl bg-black/35 px-4 py-2.5 text-xs font-medium text-zinc-200 ring-1 ring-white/[0.06] transition hover:bg-white/[0.05] focus:outline-none focus:ring-white/25"
               >
-                <option value="NEWEST" className="bg-[#121110]">
+                <option value="NEWEST" className="bg-[#121216]">
                   {lang === "ka" ? "უახლესი" : "Newest"}
                 </option>
-                <option value="UPVOTES" className="bg-[#121110]">
+                <option value="UPVOTES" className="bg-[#121216]">
                   {lang === "ka" ? "ხმებით" : "Most Upvoted"}
                 </option>
               </select>
@@ -427,49 +460,60 @@ function DynamicSectionContent() {
           </div>
         )}
 
-        {/* კონტენტი */}
+        {/* კონტენტი — Bento Grid */}
         {loading && section !== "about" ? (
-          <div className="flex h-64 items-center justify-center text-sm text-stone-400">
-            {lang === "ka" ? "იტვირთება..." : "Loading..."}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="h-48 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.02]"
+              />
+            ))}
           </div>
         ) : isListPage ? (
           filteredIssues.length === 0 ? (
-            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-10 text-center text-sm text-stone-400 sm:rounded-3xl sm:p-12">
+            <div className="rounded-3xl border border-dashed border-white/10 bg-white/[0.02] p-14 text-center text-sm text-zinc-400 backdrop-blur-xl">
               {lang === "ka"
                 ? "ამ კატეგორიაში შეტყობინებები ჯერ არ არის."
                 : "No reports found matching your filters."}
             </div>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filteredIssues.map((issue) => (
                 <Link
                   key={issue.id}
                   href={`/issues/${issue.id}`}
-                  className={`group flex flex-col justify-between gap-3 rounded-2xl border ${current.border} bg-white/[0.03] p-4 transition hover:bg-white/[0.06] sm:gap-4 sm:p-5`}
+                  className={`group flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:bg-white/[0.06] hover:shadow-[0_12px_40px_rgba(0,0,0,0.45)] ${current.hoverBorder}`}
                 >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="inline-flex items-center gap-1 text-stone-400">
-                        <MapPin className="h-3.5 w-3.5" />
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-zinc-400">
+                        <MapPin className={`h-3.5 w-3.5 ${current.accent}`} />
                         {getDistrictName(issue.district)}
                       </span>
                       <span
-                        className={`rounded-md bg-white/5 px-2 py-0.5 text-[11px] font-medium ${current.accent}`}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${current.badge}`}
                       >
+                        <Clock className="h-2.5 w-2.5" />
                         {issue.status}
                       </span>
                     </div>
-                    <h2 className="text-sm font-semibold text-white group-hover:underline sm:text-base">
-                      {issue.title}
+
+                    <h2 className="flex items-start justify-between gap-2 text-base font-semibold leading-snug text-white transition group-hover:text-zinc-100 sm:text-lg">
+                      <span className="line-clamp-2">{issue.title}</span>
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-zinc-600 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
                     </h2>
-                    <p className="line-clamp-2 text-xs text-stone-400">
+
+                    <p className="line-clamp-2 text-sm leading-relaxed text-zinc-400">
                       {issue.description}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-white/5 pt-3 text-xs text-stone-400">
-                    <span>{getCategoryName(issue.category)}</span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-white">
+                  <div className="flex items-center justify-between border-t border-white/[0.06] pt-4 text-xs">
+                    <span className="rounded-lg bg-white/[0.05] px-2.5 py-1 font-medium text-zinc-300">
+                      {getCategoryName(issue.category)}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-semibold text-white">
                       <ThumbsUp className="h-3.5 w-3.5" />
                       {issue.upvotes || 0}
                     </span>
@@ -479,9 +523,7 @@ function DynamicSectionContent() {
             </div>
           )
         ) : (
-          <div
-            className={`rounded-2xl border ${current.border} bg-white/[0.02] p-3 sm:rounded-3xl sm:p-6`}
-          >
+          <div className="rounded-3xl border border-white/[0.08] bg-white/[0.03] p-4 backdrop-blur-xl sm:p-6">
             {section === "map" && (
               <TbilisiMap
                 lang={lang}
@@ -504,7 +546,7 @@ function DynamicSectionContent() {
             )}
 
             {section === "about" && (
-              <p className="max-w-3xl text-base leading-relaxed text-stone-300 sm:text-lg">
+              <p className="max-w-3xl text-base leading-relaxed text-zinc-300 sm:text-lg">
                 Tbilisi 360 არის მოქალაქეების მიერ შექმნილი პლატფორმა, რომლის
                 მთავარი მიზანია თბილისში არსებული ინფრასტრუქტურული და
                 ყოველდღიური პრობლემების სწრაფი დაფიქსირება, ვიზუალიზაცია და
@@ -514,39 +556,39 @@ function DynamicSectionContent() {
           </div>
         )}
 
-        {/* ქვედა „აღმოაჩინე მეტი“ სექცია — სწრაფი გადასვლა სხვა ფუნქციებზე */}
-        <section className="space-y-3 border-t border-white/10 pt-6 sm:space-y-4 sm:pt-8">
+        {/* ქვედა „აღმოაჩინე სხვა სექციები“ Bento ბარათები */}
+        <section className="space-y-4 border-t border-white/[0.07] pt-8">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-white sm:text-base">
-              {lang === "ka" ? "აღმოაჩინე სხვა სექციები" : "Explore More Sections"}
+            <h2 className="text-sm font-semibold text-white sm:text-base">
+              {lang === "ka"
+                ? "აღმოაჩინე სხვა სექციები"
+                : "Explore More Sections"}
             </h2>
             <Link
               href="/home"
-              className="text-xs font-medium text-stone-400 transition hover:text-white"
+              className="text-xs font-medium text-zinc-400 transition hover:text-white"
             >
               {lang === "ka" ? "ყველა ფუნქცია →" : "Full portal →"}
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {relatedLinks.map((item) => {
               const Icon = item.icon;
               return (
                 <Link
                   key={item.slug}
                   href={`/${item.slug}`}
-                  className={`group flex items-center justify-between rounded-2xl border ${current.border} bg-white/[0.02] p-3.5 transition hover:bg-white/[0.06] sm:p-4`}
+                  className="group flex items-center justify-between rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4 backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.06]"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span
-                      className={`rounded-xl bg-white/5 p-2 ${current.accent}`}
-                    >
+                    <span className={`rounded-xl bg-white/[0.06] p-2 ${current.accent}`}>
                       <Icon className="h-4 w-4" />
                     </span>
-                    <span className="text-xs font-semibold text-stone-200 sm:text-sm">
+                    <span className="text-xs font-semibold text-zinc-200 sm:text-sm">
                       {lang === "ka" ? item.ka : item.en}
                     </span>
                   </div>
-                  <ArrowUpRight className="h-4 w-4 text-stone-500 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+                  <ArrowUpRight className="h-4 w-4 text-zinc-500 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
                 </Link>
               );
             })}
@@ -561,7 +603,7 @@ export default function DynamicSectionPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#0a0a0a] text-sm text-stone-400">
+        <div className="flex min-h-screen items-center justify-center bg-[#070709] text-sm text-zinc-400">
           იტვირთება...
         </div>
       }
