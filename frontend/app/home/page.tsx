@@ -254,7 +254,6 @@ export default function HomePage() {
       };
       setUser(userData);
 
-      // სინქრონიზაცია Spring Boot / PostgreSQL ბაზასთან
       fetch(`${API_URL}/api/users/sync`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -692,12 +691,12 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen w-full text-[#f3f2ee] selection:bg-emerald-500 selection:text-stone-950">
-      {/* თბილისის ღამის ხედი — მკვეთრი ფონი */}
+      {/* თბილისის ღამის ხედი — მკვეთრი ფონი (z-0, რომ body-მ არ დაფაროს) */}
       <div
-        className="pointer-events-none fixed inset-0 -z-20 bg-cover bg-center bg-no-repeat opacity-65"
+        className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-70"
         style={{ backgroundImage: "url('/tbilisi-night-bg.jpg')" }}
       />
-      <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-b from-black/25 via-black/45 to-[#070707]/85" />
+      <div className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-black/25 via-black/45 to-[#070707]/85" />
 
       <div className="relative z-10 flex min-h-screen flex-col">
         <HomeHeader
