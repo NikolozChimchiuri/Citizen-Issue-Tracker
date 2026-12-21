@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { Lang } from "../lib/i18n";
+import UserProfileMenu from "./UserProfileMenu";
 
 interface HomeHeaderProps {
   lang: Lang;
@@ -29,7 +30,6 @@ export default function HomeHeader({
   activeTab,
   handleTabChange,
   handleGoHome,
-  handleLogout,
   onNewReport,
   notifications,
   unreadCount,
@@ -39,7 +39,7 @@ export default function HomeHeader({
 }: HomeHeaderProps) {
   return (
     <header className="sticky top-0 z-30 w-full border-b border-white/10 bg-black/35 backdrop-blur-2xl">
-      <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-3.5 lg:px-10">
+      <div className="flex w-full items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 sm:py-3.5 lg:px-10">
         <button
           type="button"
           onClick={handleGoHome}
@@ -137,23 +137,14 @@ export default function HomeHeader({
               </span>
             </button>
 
-            <span className="hidden text-xs font-medium text-stone-300 md:inline">
-              {user.fullName}
-            </span>
-
-            <button
-              onClick={handleLogout}
-              className="whitespace-nowrap rounded-full border border-white/10 px-2.5 py-1 text-[11px] font-medium text-stone-300 transition hover:border-rose-500/30 hover:text-rose-300 sm:px-3 sm:text-xs"
-            >
-              {lang === "ka" ? "გამოსვლა" : "Log out"}
-            </button>
+            <UserProfileMenu lang={lang} />
           </div>
         </div>
       </div>
 
       {/* ცენტრში განლაგებული ნავიგაციის ღილაკები */}
       <div className="border-t border-white/5 bg-black/25">
-        <div className="relative mx-auto flex w-full max-w-[1600px] items-center justify-center overflow-x-auto px-3 py-2 sm:px-6 sm:py-2.5 lg:px-10">
+        <div className="relative flex w-full items-center justify-center overflow-x-auto px-4 py-2 sm:px-6 sm:py-2.5 lg:px-10">
           <nav className="flex items-center justify-center gap-1 sm:gap-1.5">
             {navItems
               .filter((item) => !item.adminOnly || user.role === "ADMIN")
