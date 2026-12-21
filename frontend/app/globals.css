@@ -1,6 +1,11 @@
 @import "tailwindcss";
 
 @layer base {
+  html {
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+  }
+
   html,
   body {
     font-family: var(--font-outfit), var(--font-georgian), "FiraGO",
@@ -10,6 +15,7 @@
     margin: 0;
     padding: 0;
     width: 100%;
+    min-height: 100vh;
     overflow-x: hidden;
   }
 
@@ -24,9 +30,11 @@
     cursor: not-allowed;
   }
 }
+
 .cl-footer {
   display: none !important;
 }
+
 /* Apple-ის ლოგოს გათეთრება ბნელ თემაში */
 .cl-socialButtonsProviderIcon__apple {
   filter: invert(1) brightness(2);
