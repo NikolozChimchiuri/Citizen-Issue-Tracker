@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Layers, ExternalLink } from "lucide-react";
@@ -22,7 +22,7 @@ interface Issue {
   upvotes: number;
 }
 
-export default function CategoryPage() {
+function CategoryContent() {
   const params = useParams();
   const slug = String(params?.slug || "roads");
   const categoryName = CATEGORY_SLUGS[slug] || slug;
@@ -94,5 +94,19 @@ export default function CategoryPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function CategoryPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen w-full items-center justify-center bg-[#070707] text-sm text-zinc-400">
+          იტვირთება...
+        </div>
+      }
+    >
+      <CategoryContent />
+    </Suspense>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { MapPin, ExternalLink, ThumbsUp } from "lucide-react";
@@ -22,7 +22,7 @@ interface Issue {
   upvotes: number;
 }
 
-export default function DistrictDynamicPage() {
+function DistrictContent() {
   const params = useParams();
   const slugArray = Array.isArray(params?.slug) ? params.slug : [];
   const districtSlug = slugArray[0] || "saburtalo";
@@ -137,5 +137,19 @@ export default function DistrictDynamicPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function DistrictDynamicPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen w-full items-center justify-center bg-[#070707] text-sm text-zinc-400">
+          იტვირთება...
+        </div>
+      }
+    >
+      <DistrictContent />
+    </Suspense>
   );
 }
