@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useUser, useClerk } from "@clerk/nextjs";
+import { toast } from "sonner";
 import {
   ChevronDown,
   Settings,
@@ -19,6 +20,9 @@ import {
   Check,
   Palette,
   UserCog,
+  Lock,
+  Download,
+  Trash2,
 } from "lucide-react";
 import { Lang, saveLang, DISTRICT_LABELS } from "../lib/i18n";
 
@@ -26,6 +30,8 @@ interface UserProfileMenuProps {
   lang: Lang;
   onLangChange?: (newLang: Lang) => void;
 }
+
+type SettingsTab = "general" | "notifications" | "appearance" | "privacy" | "data";
 
 export default function UserProfileMenu({
   lang,
@@ -37,16 +43,18 @@ export default function UserProfileMenu({
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<
-    "general" | "notifications" | "appearance"
-  >("general");
+  const [activeTab, setActiveTab] = useState<SettingsTab>("general");
   const [savedNotice, setSavedNotice] = useState(false);
 
+  // Preferences
   const [defaultDistrict, setDefaultDistrict] = useState("ALL");
   const [compactMode, setCompactMode] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
   const [notifStatus, setNotifStatus] = useState(true);
   const [notifComments, setNotifComments] = useState(true);
   const [notifUrgent, setNotifUrgent] = useState(false);
+  const [defaultAnonymous, setDefaultAnonymous] = useState(false);
+  const [showProfilePublic, setShowProfilePublic] = useState(true);
 
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -58,10 +66,14 @@ export default function UserProfileMenu({
         const p = JSON.parse(saved);
         if (p.defaultDistrict) setDefaultDistrict(p.defaultDistrict);
         if (typeof p.compactMode === "boolean") setCompactMode(p.compactMode);
+        if (typeof p.reduceMotion === "boolean") setReduceMotion(p.reduceMotion);
         if (typeof p.notifStatus === "boolean") setNotifStatus(p.notifStatus);
-        if (typeof p.notifComments === "boolean")
-          setNotifComments(p.notifComments);
+        if (typeof p.notifComments === "boolean") setNotifComments(p.notifComments);
         if (typeof p.notifUrgent === "boolean") setNotifUrgent(p.notifUrgent);
+        if (typeof p.defaultAnonymous === "boolean")
+          setDefaultAnonymous(p.defaultAnonymous);
+        if (typeof p.showProfilePublic === "boolean")
+          setShowProfilePublic(p.showProfilePublic);
       }
     } catch {}
   }, []);
@@ -83,12 +95,16 @@ export default function UserProfileMenu({
         JSON.stringify({
           defaultDistrict,
           compactMode,
+          reduceMotion,
           notifStatus,
           notifComments,
           notifUrgent,
+          defaultAnonymous,
+          showProfilePublic,
         })
       );
       setSavedNotice(true);
+      toast.success(lang === "ka" ? "პარამეტრები შენახულია" : "Preferences saved");
       setTimeout(() => setSavedNotice(false), 2000);
     } catch {}
   };
@@ -102,6 +118,33 @@ export default function UserProfileMenu({
     }
   };
 
+  const handleExportMyData = () => {
+    try {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        preferences: JSON.parse(localStorage.getItem("tbilisi360_prefs") || "{}"),
+        savedIssueIds: JSON.parse(localStorage.getItem("saved_issue_ids") || "[]"),
+        myIssueIds: JSON.parse(localStorage.getItem("my_issue_ids") || "[]"),
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `tbilisi360-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success(lang === "ka" ? "მონაცემები გადმოწერილია" : "Data exported");
+    } catch {}
+  };
+
+  const handleClearCache = () => {
+    localStorage.removeItem("tbilisi_notifications");
+    localStorage.removeItem("tbilisi360_onboarding_dismissed");
+    toast.success(lang === "ka" ? "კეში გასუფთავდა" : "Local cache cleared");
+  };
+
   const displayName = user?.fullName || user?.firstName || "Citizen";
   const email = user?.primaryEmailAddress?.emailAddress || "";
   const avatarUrl = user?.imageUrl;
@@ -111,6 +154,7 @@ export default function UserProfileMenu({
       ? createPortal(
           <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
             <div className="w-full max-w-2xl overflow-hidden rounded-3xl border border-white/10 bg-[#121215] shadow-2xl">
+              {/* Header */}
               <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-4">
                 <div className="flex items-center gap-2.5">
                   <div className="rounded-xl bg-white/[0.06] p-2 text-amber-300">
@@ -136,58 +180,47 @@ export default function UserProfileMenu({
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-[190px_1fr]">
-                <div className="flex flex-row gap-1 border-b border-white/[0.07] bg-black/20 p-3 sm:flex-col sm:border-b-0 sm:border-r">
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("general")}
-                    className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
-                      activeTab === "general"
-                        ? "bg-white/10 text-white"
-                        : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-200"
-                    }`}
-                  >
-                    <Globe className="h-3.5 w-3.5" />
-                    {lang === "ka" ? "ძირითადი" : "General"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("notifications")}
-                    className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
-                      activeTab === "notifications"
-                        ? "bg-white/10 text-white"
-                        : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-200"
-                    }`}
-                  >
-                    <Bell className="h-3.5 w-3.5" />
-                    {lang === "ka" ? "შეტყობინებები" : "Notifications"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("appearance")}
-                    className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
-                      activeTab === "appearance"
-                        ? "bg-white/10 text-white"
-                        : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-200"
-                    }`}
-                  >
-                    <Palette className="h-3.5 w-3.5" />
-                    {lang === "ka" ? "ინტერფეისი" : "Appearance"}
-                  </button>
+              {/* Body */}
+              <div className="grid grid-cols-1 sm:grid-cols-[200px_1fr]">
+                <div className="flex flex-row gap-1 overflow-x-auto border-b border-white/[0.07] bg-black/25 p-3 sm:flex-col sm:border-b-0 sm:border-r">
+                  {[
+                    { id: "general", ka: "ძირითადი", en: "General", icon: Globe },
+                    { id: "notifications", ka: "შეტყობინებები", en: "Notifications", icon: Bell },
+                    { id: "appearance", ka: "ინტერფეისი", en: "Appearance", icon: Palette },
+                    { id: "privacy", ka: "კონფიდენციალურობა", en: "Privacy", icon: Lock },
+                    { id: "data", ka: "მონაცემები", en: "Data & Cache", icon: Download },
+                  ].map((tab) => {
+                    const Icon = tab.icon;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveTab(tab.id as SettingsTab)}
+                        className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                          activeTab === tab.id
+                            ? "bg-white/10 text-white"
+                            : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-200"
+                        }`}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                        {lang === "ka" ? tab.ka : tab.en}
+                      </button>
+                    );
+                  })}
                   <button
                     type="button"
                     onClick={() => {
                       setSettingsOpen(false);
                       openUserProfile();
                     }}
-                    className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-400 transition hover:bg-white/[0.05] hover:text-emerald-300"
+                    className="flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-400 transition hover:bg-white/[0.05] hover:text-emerald-300"
                   >
                     <UserCog className="h-3.5 w-3.5" />
-                    {lang === "ka" ? "ანგარიში" : "Security"}
+                    {lang === "ka" ? "უსაფრთხოება" : "Security"}
                   </button>
                 </div>
 
-                <div className="space-y-5 p-6">
+                <div className="min-h-[260px] space-y-4 p-6">
                   {activeTab === "general" && (
                     <>
                       <div className="space-y-2">
@@ -297,9 +330,7 @@ export default function UserProfileMenu({
                       <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-3">
                         <div>
                           <p className="text-xs font-medium text-zinc-200">
-                            {lang === "ka"
-                              ? "კომპაქტური რეჟიმი"
-                              : "Compact Layout"}
+                            {lang === "ka" ? "კომპაქტური რეჟიმი" : "Compact Layout"}
                           </p>
                           <p className="text-[11px] text-zinc-500">
                             {lang === "ka"
@@ -321,11 +352,142 @@ export default function UserProfileMenu({
                           />
                         </button>
                       </div>
+
+                      <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-3">
+                        <div>
+                          <p className="text-xs font-medium text-zinc-200">
+                            {lang === "ka" ? "ანიმაციების შემცირება" : "Reduce Motion"}
+                          </p>
+                          <p className="text-[11px] text-zinc-500">
+                            {lang === "ka"
+                              ? "უფრო სწრაფი და მშვიდი გადასვლები"
+                              : "Minimize transitions for faster feel"}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setReduceMotion(!reduceMotion)}
+                          className={`relative h-5 w-9 rounded-full transition ${
+                            reduceMotion ? "bg-emerald-500" : "bg-zinc-700"
+                          }`}
+                        >
+                          <span
+                            className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition ${
+                              reduceMotion ? "left-[18px]" : "left-0.5"
+                            }`}
+                          />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {activeTab === "privacy" && (
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-3">
+                        <div>
+                          <p className="text-xs font-medium text-zinc-200">
+                            {lang === "ka"
+                              ? "ნაგულისხმევი ანონიმურობა"
+                              : "Post anonymously by default"}
+                          </p>
+                          <p className="text-[11px] text-zinc-500">
+                            {lang === "ka"
+                              ? "ახალი რეპორტები ავტომატურად ანონიმური იქნება"
+                              : "Hide your name on newly created reports"}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setDefaultAnonymous(!defaultAnonymous)}
+                          className={`relative h-5 w-9 rounded-full transition ${
+                            defaultAnonymous ? "bg-emerald-500" : "bg-zinc-700"
+                          }`}
+                        >
+                          <span
+                            className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition ${
+                              defaultAnonymous ? "left-[18px]" : "left-0.5"
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-3">
+                        <div>
+                          <p className="text-xs font-medium text-zinc-200">
+                            {lang === "ka"
+                              ? "საჯარო პროფილი ლიდერბორდზე"
+                              : "Show me on City Hub leaderboard"}
+                          </p>
+                          <p className="text-[11px] text-zinc-500">
+                            {lang === "ka"
+                              ? "გამოჩნდეს შენი სახელი აქტიურ მოქალაქეებში"
+                              : "Display your name among top contributors"}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setShowProfilePublic(!showProfilePublic)}
+                          className={`relative h-5 w-9 rounded-full transition ${
+                            showProfilePublic ? "bg-emerald-500" : "bg-zinc-700"
+                          }`}
+                        >
+                          <span
+                            className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition ${
+                              showProfilePublic ? "left-[18px]" : "left-0.5"
+                            }`}
+                          />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {activeTab === "data" && (
+                    <div className="space-y-3">
+                      <button
+                        type="button"
+                        onClick={handleExportMyData}
+                        className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-left transition hover:bg-white/[0.08]"
+                      >
+                        <div>
+                          <p className="text-xs font-semibold text-white">
+                            {lang === "ka"
+                              ? "ჩემი მონაცემების გადმოწერა (JSON)"
+                              : "Export my data (JSON)"}
+                          </p>
+                          <p className="text-[11px] text-zinc-400">
+                            {lang === "ka"
+                              ? "შენახული რეპორტები და პარამეტრები"
+                              : "Download your saved IDs and preferences"}
+                          </p>
+                        </div>
+                        <Download className="h-4 w-4 text-emerald-400" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleClearCache}
+                        className="flex w-full items-center justify-between rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-left transition hover:bg-rose-500/20"
+                      >
+                        <div>
+                          <p className="text-xs font-semibold text-rose-200">
+                            {lang === "ka"
+                              ? "ლოკალური კეშის გასუფთავება"
+                              : "Clear local cache"}
+                          </p>
+                          <p className="text-[11px] text-rose-300/70">
+                            {lang === "ka"
+                              ? "გაასუფთავე შეტყობინებები და ონბორდინგის ბანერი"
+                              : "Reset local notifications and welcome banner"}
+                          </p>
+                        </div>
+                        <Trash2 className="h-4 w-4 text-rose-300" />
+                      </button>
                     </div>
                   )}
                 </div>
               </div>
 
+              {/* Footer */}
               <div className="flex items-center justify-between border-t border-white/[0.08] bg-black/20 px-6 py-3.5">
                 <span className="flex items-center gap-1.5 text-xs text-emerald-400">
                   {savedNotice && (

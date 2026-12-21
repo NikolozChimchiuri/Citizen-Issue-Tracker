@@ -13,6 +13,8 @@ import TbilisiMap from "../../components/TbilisiMap";
 import CommunityHub from "../../components/CommunityHub";
 import StatsCharts from "../../components/StatsCharts";
 import IssueSkeleton from "../../components/IssueSkeleton";
+import OnboardingBanner from "../../components/OnboardingBanner";
+import SponsorCard from "../../components/SponsorCard";
 import {
   suggestCategoryAndPriority,
   uploadToCloudinary,
@@ -791,9 +793,13 @@ export default function HomePage() {
                 ))}
               </div>
             </div>
+
+            <SponsorCard lang={lang} />
           </aside>
 
           <main className="space-y-3 sm:space-y-6 lg:col-span-9 xl:col-span-10">
+            <OnboardingBanner lang={lang} />
+
             {activeTab === "MAP" ? (
               <TbilisiMap
                 lang={lang}
