@@ -160,7 +160,7 @@ export default function HomePage() {
   const [submitting, setSubmitting] = useState(false);
 
   const [commentInputs, setCommentInputs] = useState<Record<number, string>>(
-    {},
+    {}
   );
   const [expandedComments, setExpandedComments] = useState<
     Record<number, boolean>
@@ -293,7 +293,7 @@ export default function HomePage() {
             : "Removed from saved"
           : lang === "ka"
             ? "შენახულია"
-            : "Saved!",
+            : "Saved!"
       );
       return updated;
     });
@@ -315,7 +315,7 @@ export default function HomePage() {
       toast.error(
         lang === "ka"
           ? "ფოტო 1.5MB-ზე ნაკლები უნდა იყოს"
-          : "Image must be under 1.5MB",
+          : "Image must be under 1.5MB"
       );
       return;
     }
@@ -339,16 +339,16 @@ export default function HomePage() {
       const { lat, lng } = await getUserGPS();
       setDescription(
         (prev) =>
-          `${prev}${prev ? "\n" : ""}GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+          `${prev}${prev ? "\n" : ""}GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)}`
       );
       toast.success(
-        lang === "ka" ? "ლოკაცია დაემატა" : "GPS location attached",
+        lang === "ka" ? "ლოკაცია დაემატა" : "GPS location attached"
       );
     } catch {
       toast.error(
         lang === "ka"
           ? "ლოკაციის წვდომა ვერ მოხერხდა"
-          : "Could not get GPS location",
+          : "Could not get GPS location"
       );
     }
   };
@@ -403,7 +403,7 @@ export default function HomePage() {
     } catch (err) {
       console.error("Failed to fetch issues:", err);
       toast.error(
-        lang === "ka" ? "სერვერთან კავშირის შეცდომა" : "Failed to load reports",
+        lang === "ka" ? "სერვერთან კავშირის შეცდომა" : "Failed to load reports"
       );
     } finally {
       setLoading(false);
@@ -428,7 +428,7 @@ export default function HomePage() {
     const q = title.trim().toLowerCase();
     if (q.length < 4) return [];
     return issues.filter(
-      (i) => i.district === district && i.title.toLowerCase().includes(q),
+      (i) => i.district === district && i.title.toLowerCase().includes(q)
     );
   }, [title, district, issues]);
 
@@ -483,10 +483,10 @@ export default function HomePage() {
         }
         addNotification(
           `ახალი რეპორტი დაემატა: "${title}"`,
-          `New report published: "${title}"`,
+          `New report published: "${title}"`
         );
         toast.success(
-          lang === "ka" ? "რეპორტი გამოქვეყნდა!" : "Report published!",
+          lang === "ka" ? "რეპორტი გამოქვეყნდა!" : "Report published!"
         );
         setTitle("");
         setDescription("");
@@ -498,7 +498,7 @@ export default function HomePage() {
     } catch (err) {
       console.error("Create error:", err);
       toast.error(
-        lang === "ka" ? "შეცდომა შექმნისას" : "Failed to create report",
+        lang === "ka" ? "შეცდომა შექმნისას" : "Failed to create report"
       );
     } finally {
       setSubmitting(false);
@@ -514,7 +514,7 @@ export default function HomePage() {
       if (res.ok) {
         const updated = await res.json();
         setIssues((prev) =>
-          prev.map((item) => (item.id === id ? updated : item)),
+          prev.map((item) => (item.id === id ? updated : item))
         );
       }
     } catch (err) {
@@ -535,10 +535,10 @@ export default function HomePage() {
       if (res.ok) {
         const updated = await res.json();
         setIssues((prev) =>
-          prev.map((item) => (item.id === id ? updated : item)),
+          prev.map((item) => (item.id === id ? updated : item))
         );
         toast.success(
-          lang === "ka" ? "სტატუსი განახლდა" : `Status updated to ${newStatus}`,
+          lang === "ka" ? "სტატუსი განახლდა" : `Status updated to ${newStatus}`
         );
       }
     } catch (err) {
@@ -582,7 +582,7 @@ export default function HomePage() {
       if (res.ok) {
         const updated = await res.json();
         setIssues((prev) =>
-          prev.map((item) => (item.id === issueId ? updated : item)),
+          prev.map((item) => (item.id === issueId ? updated : item))
         );
         setCommentInputs((prev) => ({ ...prev, [issueId]: "" }));
         setExpandedComments((prev) => ({ ...prev, [issueId]: true }));
@@ -691,7 +691,6 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen w-full text-[#f3f2ee] selection:bg-emerald-500 selection:text-stone-950">
-      {/* თბილისის ღამის ხედი — მკვეთრი ფონი (z-0, რომ body-მ არ დაფაროს) */}
       <div
         className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-70"
         style={{ backgroundImage: "url('/tbilisi-night-bg.jpg')" }}
@@ -717,7 +716,6 @@ export default function HomePage() {
         />
 
         <div className="grid w-full grid-cols-1 gap-3 px-3 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:grid-cols-12 lg:gap-8 lg:px-10 lg:py-8">
-          {/* Sidebar */}
           <aside className="space-y-2.5 lg:col-span-3 lg:space-y-6 xl:col-span-2">
             <div className="rounded-xl border border-white/10 bg-black/45 p-2 shadow-xl backdrop-blur-md sm:rounded-2xl sm:p-4">
               <p className="mb-2 hidden px-2 text-xs font-semibold uppercase tracking-wider text-stone-300 lg:block">
@@ -795,7 +793,6 @@ export default function HomePage() {
             </div>
           </aside>
 
-          {/* Main Content */}
           <main className="space-y-3 sm:space-y-6 lg:col-span-9 xl:col-span-10">
             {activeTab === "MAP" ? (
               <TbilisiMap
@@ -915,7 +912,9 @@ export default function HomePage() {
                             <button
                               onClick={() => handleUpvote(issue.id)}
                               title={
-                                lang === "ka" ? "მხარდაჭერა" : "Support / Upvote"
+                                lang === "ka"
+                                  ? "მხარდაჭერა"
+                                  : "Support / Upvote"
                               }
                               className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-stone-100 transition hover:border-emerald-500/50 hover:bg-emerald-500/15 hover:text-emerald-300 active:scale-95 sm:px-3 sm:py-1.5 sm:text-xs"
                             >
@@ -1077,7 +1076,6 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* Create Issue Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
           <div className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#141311]/95 p-5 shadow-2xl backdrop-blur-xl sm:p-6">
