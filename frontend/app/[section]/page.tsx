@@ -300,8 +300,8 @@ function DynamicSectionContent() {
   const getCategoryName = (c: string) => CATEGORY_LABELS[c]?.[lang] || c;
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-[#070709] text-zinc-100 selection:bg-white/20">
-      {/* თბილისის ღამის ფონი + რადიალური ნათება */}
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#070709] text-zinc-100 selection:bg-white/20">
+      {/* თბილისის ღამის ფონი */}
       <div
         className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-25"
         style={{ backgroundImage: "url('/tbilisi-night-bg.jpg')" }}
@@ -309,9 +309,9 @@ function DynamicSectionContent() {
       <div className={`pointer-events-none fixed inset-0 z-0 ${current.radial}`} />
       <div className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-[#070709]/55 via-[#070709]/85 to-[#070709]" />
 
-      {/* თანამედროვე Glassmorphism ჰედერი */}
+      {/* ჰედერი — w-full, ეკრანის ბოლომდე გაშლილი (როგორც home-ზე) */}
       <header className="sticky top-0 z-50 border-b border-white/[0.07] bg-[#070709]/70 backdrop-blur-2xl">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 sm:h-16 sm:px-6">
+        <div className="flex h-14 w-full items-center justify-between gap-2 px-4 sm:h-16 sm:px-6 lg:px-10">
           <Link href="/home" className="flex shrink-0 items-center gap-2.5">
             <span className={`h-2.5 w-2.5 rounded-full ${current.dot}`} />
             <span className="text-sm font-bold tracking-tight text-white sm:text-base">
@@ -345,9 +345,9 @@ function DynamicSectionContent() {
           </div>
         </div>
 
-        {/* ცენტრალური მცურავი Pill ნავიგაცია */}
+        {/* ცენტრალური Pill ნავიგაცია — w-full */}
         <div className="border-t border-white/[0.05] bg-black/20">
-          <div className="mx-auto flex max-w-7xl items-center justify-center overflow-x-auto px-4 py-2 sm:px-6">
+          <div className="flex w-full items-center justify-center overflow-x-auto px-4 py-2 sm:px-6 lg:px-10">
             <nav className="flex items-center gap-1 rounded-full border border-white/[0.06] bg-white/[0.03] p-1">
               {NAV_LINKS.map((item) => {
                 const Icon = item.icon;
@@ -372,8 +372,9 @@ function DynamicSectionContent() {
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-7xl space-y-8 px-4 py-8 sm:space-y-10 sm:px-6 sm:py-12">
-        {/* სუფთა, უჩარჩოო Hero სექცია + Live Counter ბარათი */}
+      {/* მთავარი კონტენტი — w-full, ეკრანის ბოლომდე გაშლილი */}
+      <main className="relative z-10 w-full space-y-8 px-4 py-8 sm:space-y-10 sm:px-6 sm:py-10 lg:px-10">
+        {/* Hero სექცია */}
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div className="space-y-3">
             <div
@@ -405,7 +406,7 @@ function DynamicSectionContent() {
           )}
         </div>
 
-        {/* Sleek Search & Filter Bar */}
+        {/* Search & Filter Bar */}
         {isListPage && (
           <div className="flex flex-col gap-2.5 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-2.5 backdrop-blur-xl sm:flex-row sm:items-center">
             <div className="relative flex-1">
@@ -460,7 +461,7 @@ function DynamicSectionContent() {
           </div>
         )}
 
-        {/* კონტენტი — Bento Grid */}
+        {/* კონტენტი */}
         {loading && section !== "about" ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((n) => (
@@ -556,7 +557,7 @@ function DynamicSectionContent() {
           </div>
         )}
 
-        {/* ქვედა „აღმოაჩინე სხვა სექციები“ Bento ბარათები */}
+        {/* ქვედა „აღმოაჩინე სხვა სექციები“ */}
         <section className="space-y-4 border-t border-white/[0.07] pt-8">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-white sm:text-base">
