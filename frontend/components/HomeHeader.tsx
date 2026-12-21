@@ -40,13 +40,13 @@ export default function HomeHeader({
 }: HomeHeaderProps) {
   return (
     <header className="sticky top-0 z-30 w-full border-b border-white/10 bg-black/35 backdrop-blur-2xl">
-      <div className="flex w-full items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 sm:py-3.5 lg:px-10">
+      <div className="flex w-full items-center justify-between gap-2 px-4 py-2.5 sm:gap-4 sm:px-6 sm:py-3 lg:px-10">
         <button
           type="button"
           onClick={handleGoHome}
           className="group flex shrink-0 items-center text-left transition hover:opacity-90"
         >
-          <BrandLogo size={36} showText={true} href="" />
+          <BrandLogo size={52} showText={true} href="" />
         </button>
 
         <div className="flex items-center gap-1.5 sm:gap-3">
