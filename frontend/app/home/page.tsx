@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useAuth, useUser, useClerk } from "@clerk/nextjs";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { MapPin, Trash2, ExternalLink, ThumbsUp } from "lucide-react";
+import { MapPin, Trash2, ExternalLink, ThumbsUp, History } from "lucide-react";
 import HomeHeader from "../../components/HomeHeader";
 import CookieBanner from "../../components/CookieBanner";
 import TbilisiMap from "../../components/TbilisiMap";
@@ -15,6 +15,13 @@ import StatsCharts from "../../components/StatsCharts";
 import IssueSkeleton from "../../components/IssueSkeleton";
 import OnboardingBanner from "../../components/OnboardingBanner";
 import SponsorCard from "../../components/SponsorCard";
+import IssueExportButton from "../../components/IssueExportButton";
+import CitizenLeaderboard, {
+  LeaderboardEntry,
+} from "../../components/CitizenLeaderboard";
+import ActivityTimeline, {
+  TimelineEvent,
+} from "../../components/ActivityTimeline";
 import {
   suggestCategoryAndPriority,
   uploadToCloudinary,
@@ -165,6 +172,9 @@ export default function HomePage() {
     {}
   );
   const [expandedComments, setExpandedComments] = useState<
+    Record<number, boolean>
+  >({});
+  const [expandedTimelines, setExpandedTimelines] = useState<
     Record<number, boolean>
   >({});
 
@@ -355,41 +365,6 @@ export default function HomePage() {
     }
   };
 
-  const handleExportCSV = () => {
-    const headers = [
-      "ID",
-      "Title",
-      "District",
-      "Category",
-      "Priority",
-      "Status",
-      "Upvotes",
-    ];
-    const rows = issues.map((i) => [
-      i.id,
-      `"${i.title.replace(/"/g, '""')}"`,
-      `"${i.district}"`,
-      `"${i.category}"`,
-      i.priority,
-      i.status,
-      i.upvotes || 0,
-    ]);
-    const csvContent = [
-      headers.join(","),
-      ...rows.map((r) => r.join(",")),
-    ].join("\n");
-    const blob = new Blob(["\uFEFF" + csvContent], {
-      type: "text/csv;charset=utf-8;",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `tbilisi-360-reports-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success(lang === "ka" ? "CSV გადმოწერილია" : "CSV exported");
-  };
-
   const fetchIssues = useCallback(async () => {
     setLoading(true);
     try {
@@ -433,6 +408,99 @@ export default function HomePage() {
       (i) => i.district === district && i.title.toLowerCase().includes(q)
     );
   }, [title, district, issues]);
+
+  const leaderboardEntries: LeaderboardEntry[] = useMemo(() => {
+    if (!user) return [];
+    const myIssues = issues.filter((i) => myIssueIds.includes(i.id));
+    const myResolved = myIssues.filter((i) => i.status === "RESOLVED").length;
+    const myUpvotes = myIssues.reduce((acc, i) => acc + (i.upvotes || 0), 0);
+    const myPoints = myIssues.length * 20 + myResolved * 30 + myUpvotes * 5;
+
+    return [
+      {
+        userId: user.id,
+        fullName: user.fullName,
+        reportsCount: myIssues.length,
+        resolvedCount: myResolved,
+        upvotesReceived: myUpvotes,
+        points: myPoints,
+        level:
+          myPoints >= 500
+            ? "District Guardian"
+            : myPoints >= 200
+              ? "Urban Activist"
+              : myPoints >= 60
+                ? "Active Citizen"
+                : "Newcomer",
+        badges:
+          myIssues.length >= 3
+            ? ["Top Reporter", "Tbilisi 360"]
+            : ["Active Member"],
+      },
+      {
+        userId: "community-champion",
+        fullName: lang === "ka" ? "თბილისის გუნდი" : "Tbilisi Community",
+        reportsCount: Math.max(issues.length, 5),
+        resolvedCount: issues.filter((i) => i.status === "RESOLVED").length,
+        upvotesReceived: issues.reduce((acc, i) => acc + (i.upvotes || 0), 0),
+        points: Math.max(issues.length * 15, 120),
+        level: "District Guardian",
+        badges: ["Verified Hub"],
+      },
+    ];
+  }, [issues, myIssueIds, user, lang]);
+
+  const buildIssueTimeline = (issue: Issue): TimelineEvent[] => {
+    const events: TimelineEvent[] = [
+      {
+        id: `${issue.id}-created`,
+        titleKa: "პრობლემა დარეპორტდა",
+        titleEn: "Issue reported",
+        actor: lang === "ka" ? "მოქალაქე" : "Citizen",
+        timestamp: issue.createdAt
+          ? new Date(issue.createdAt).toLocaleDateString()
+          : lang === "ka"
+            ? "დარეგისტრირებულია"
+            : "Registered",
+        type: "created",
+      },
+    ];
+
+    if (issue.status === "IN_PROGRESS" || issue.status === "RESOLVED") {
+      events.push({
+        id: `${issue.id}-progress`,
+        titleKa: "სტატუსი: მუშავდება",
+        titleEn: "Status: In Progress",
+        actor: "Admin",
+        timestamp: lang === "ka" ? "განხილვაშია" : "Under review",
+        type: "progress",
+      });
+    }
+
+    if (issue.status === "RESOLVED") {
+      events.push({
+        id: `${issue.id}-resolved`,
+        titleKa: "პრობლემა მოგვარებულია",
+        titleEn: "Issue resolved",
+        actor: "Admin",
+        timestamp: lang === "ka" ? "დასრულებულია" : "Completed",
+        type: "resolved",
+      });
+    }
+
+    if (issue.comments && issue.comments.length > 0) {
+      events.push({
+        id: `${issue.id}-comments`,
+        titleKa: `დამატებულია ${issue.comments.length} კომენტარი`,
+        titleEn: `${issue.comments.length} comment(s) added`,
+        actor: issue.comments[issue.comments.length - 1].author,
+        timestamp: lang === "ka" ? "ბოლო აქტივობა" : "Latest activity",
+        type: "comment",
+      });
+    }
+
+    return events;
+  };
 
   if (!isLoaded || !isSignedIn || !user) {
     return (
@@ -810,25 +878,26 @@ export default function HomePage() {
                 }}
               />
             ) : activeTab === "COMMUNITY" ? (
-              <CommunityHub
-                lang={lang}
-                issues={issues}
-                userName={user.fullName}
-                myReportCount={myIssueIds.length}
-              />
+              <div className="space-y-4 sm:space-y-6">
+                <CommunityHub
+                  lang={lang}
+                  issues={issues}
+                  userName={user.fullName}
+                  myReportCount={myIssueIds.length}
+                />
+                <CitizenLeaderboard lang={lang} entries={leaderboardEntries} />
+              </div>
             ) : activeTab === "STATS" ? (
               <div className="space-y-4 sm:space-y-6">
                 <div className="flex items-center justify-between">
                   <h2 className="text-base font-bold text-[#f7f6f2] sm:text-lg">
                     {lang === "ka" ? "ქალაქის სტატისტიკა" : "City Overview"}
                   </h2>
-                  <button
-                    type="button"
-                    onClick={handleExportCSV}
-                    className="rounded-xl border border-white/15 bg-black/50 px-3 py-1.5 text-xs font-semibold text-stone-100 backdrop-blur-md hover:bg-white/10 sm:px-4 sm:py-2"
-                  >
-                    {lang === "ka" ? "ექსპორტი (CSV)" : "Export CSV"}
-                  </button>
+                  <IssueExportButton
+                    issues={issues}
+                    lang={lang}
+                    filename={`tbilisi-360-reports-${new Date().toISOString().slice(0, 10)}.csv`}
+                  />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
@@ -882,6 +951,13 @@ export default function HomePage() {
                     }
                     className="w-full rounded-xl border border-white/15 bg-black/45 px-3.5 py-2 text-xs text-[#f3f2ee] placeholder:text-stone-300 backdrop-blur-md transition focus:border-emerald-500/60 focus:outline-none sm:px-4 sm:py-2.5 sm:text-sm"
                   />
+                  <div className="shrink-0">
+                    <IssueExportButton
+                      issues={displayedIssues}
+                      lang={lang}
+                      filename={`tbilisi-360-${activeTab.toLowerCase()}.csv`}
+                    />
+                  </div>
                 </div>
 
                 {loading ? (
@@ -951,6 +1027,25 @@ export default function HomePage() {
                                   ? "გაზიარება"
                                   : "Share"}
                             </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedTimelines((prev) => ({
+                                  ...prev,
+                                  [issue.id]: !prev[issue.id],
+                                }))
+                              }
+                              title={
+                                lang === "ka" ? "ისტორია" : "Activity Timeline"
+                              }
+                              className={`rounded-lg border p-1 transition sm:p-1.5 ${
+                                expandedTimelines[issue.id]
+                                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                                  : "border-white/15 bg-white/10 text-stone-200 hover:text-white"
+                              }`}
+                            >
+                              <History className="h-3.5 w-3.5" />
+                            </button>
                             <Link
                               href={`/issues/${issue.id}`}
                               className="rounded-lg border border-white/15 bg-white/10 p-1 text-stone-200 hover:text-white sm:p-1.5"
@@ -981,6 +1076,15 @@ export default function HomePage() {
                             alt={issue.title}
                             className="mt-2.5 max-h-40 w-full rounded-lg border border-white/15 object-cover sm:mt-4 sm:max-h-64 sm:rounded-xl"
                           />
+                        )}
+
+                        {expandedTimelines[issue.id] && (
+                          <div className="mt-3 sm:mt-4">
+                            <ActivityTimeline
+                              lang={lang}
+                              events={buildIssueTimeline(issue)}
+                            />
+                          </div>
                         )}
 
                         {user.role === "ADMIN" && (
