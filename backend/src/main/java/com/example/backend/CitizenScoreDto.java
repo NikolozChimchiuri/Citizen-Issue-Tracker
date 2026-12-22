@@ -1,4 +1,4 @@
-package com.tbilisi360.gamification;
+package com.example.backend;
 
 import java.util.List;
 

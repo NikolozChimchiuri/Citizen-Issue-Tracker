@@ -1,4 +1,4 @@
-package com.tbilisi360.audit;
+package com.example.backend;
 
 import jakarta.persistence.*;
 import java.time.Instant;

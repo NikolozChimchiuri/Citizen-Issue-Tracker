@@ -1,4 +1,4 @@
-package com.tbilisi360.audit;
+package com.example.backend;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
