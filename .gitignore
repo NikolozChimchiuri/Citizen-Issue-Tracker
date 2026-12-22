@@ -9,3 +9,5 @@ Backend/.idea/
 
 .DS_Store
 Thumbs.db
+
+.env
